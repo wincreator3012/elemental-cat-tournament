@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đại Chiến Mèo Trắng: 12 Nguyên Tố Vũ Trụ — Bản Giải Đấu 🏆🐱</title>
+    <style>
+        /* =========================================================
+           1. THIẾT LẬP CHUNG & GIAO DIỆN HOẠT HÌNH (PURE CSS)
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', 'Nunito', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 50%, #bbf7d0 50%, #86efac 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+            position: relative;
+        }
+
+        .hidden { display: none !important; }
+
+        .game-btn {
+            border: 2.5px solid rgba(0, 0, 0, 0.18);
+            border-radius: 14px;
+            font-family: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+        }
+        .game-btn:disabled {
+            opacity: 0.45;
+            filter: grayscale(0.65);
+            cursor: not-allowed;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* =========================================================
+           2. MÀN HÌNH CHÍNH & CHỌN 12 MÈO (1v1 & GIẢI ĐẤU 4v4)
+           ========================================================= */
+        #menu-screen {
+            width: 100%;
+            max-width: 600px;
+            height: 100dvh;
+            padding: 7px;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+        }
+        .menu-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3.5px solid #fbbf24;
+            border-radius: 22px;
+            padding: 9px 11px;
+            text-align: center;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+            gap: 6px;
+        }
+        .menu-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .menu-title {
+            font-size: 15.5px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.1;
+            text-align: left;
+        }
+        .menu-title small {
+            display: block;
+            font-size: 9.8px;
+            color: #7c3aed;
+            font-weight: 800;
+        }
+        .mode-pills {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .mode-pill {
+            padding: 5px 8px;
+            font-size: 11px;
+            border-radius: 10px;
+        }
+        .mode-pill.active { background: #fbbf24; border-color: #d97706; color: #0f172a; }
+        .mode-pill.inactive { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+
+        /* Chọn Đấu Đơn vs Giải Đấu */
+        .format-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .format-btn {
+            padding: 6px 8px;
+            font-size: 11.5px;
+            border-radius: 12px;
+        }
+        .format-btn.active {
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+            border-color: #1d4ed8;
+            color: #fff;
+        }
+        .format-btn.inactive {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #475569;
+        }
+
+        /* Khu vực xem trước đội hình (1v1 hoặc 4v4) */
+        .versus-preview {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: stretch;
+            gap: 5px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 5px;
+        }
+        .preview-slot {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 11px;
+            border: 2.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 0;
+        }
+        .preview-slot.selecting-p1 {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.25);
+        }
+        .preview-slot.selecting-p2 {
+            background: #fff1f2;
+            border-color: #e11d48;
+            box-shadow: 0 0 10px rgba(225, 29, 72, 0.25);
+        }
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 9.5px;
+            font-weight: 900;
+        }
+        .team-icons-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 40px;
+            flex-wrap: wrap;
+        }
+        .mini-cat-chip {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .mini-cat-chip.empty {
+            border-style: dashed;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 900;
+        }
+        .mini-rand-btn {
+            padding: 3px 5px;
+            font-size: 9.8px;
+            border-radius: 8px;
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+            width: 100%;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.14);
+        }
+        .vs-center {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: #f43f5e;
+        }
+
+        /* Hộp mô tả Thế Mạnh Riêng của mèo đang xem */
+        .passive-info-bar {
+            background: #fefce8;
+            border: 2px solid #fde047;
+            border-radius: 12px;
+            padding: 5px 8px;
+            font-size: 10.8px;
+            font-weight: 800;
+            color: #713f12;
+            text-align: left;
+            line-height: 1.25;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Lưới 12 Mèo Nguyên Tố */
+        .roster-grid {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            padding: 2px;
+        }
+        @media (min-width: 480px) {
+            .roster-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        .roster-item {
+            background: #ffffff;
+            border: 2.5px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 4px 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        .roster-item:active { transform: scale(0.95); }
+        .roster-item.picked-p1 { border-color: #2563eb; background: #eff6ff; }
+        .roster-item.picked-p2 { border-color: #e11d48; background: #fff1f2; }
+        .roster-item.picked-both { border-color: #9333ea; background: #faf5ff; }
+        .roster-svg { width: 42px; height: 42px; }
+        .roster-name {
+            font-size: 10px;
+            font-weight: 900;
+            margin-top: 1px;
+            line-height: 1.1;
+            text-align: center;
+        }
+        .roster-trait-short {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: #64748b;
+            line-height: 1.1;
+        }
+        .roster-badges {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            display: flex;
+            gap: 2px;
+        }
+        .r-badge {
+            font-size: 8px;
+            font-weight: 900;
+            padding: 1px 4px;
+            border-radius: 5px;
+            color: #fff;
+        }
+        .r-badge.p1 { background: #2563eb; }
+        .r-badge.p2 { background: #e11d48; }
+
+        .start-btn {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 15px;
+            color: #fff;
+            background: linear-gradient(90deg, #f59e0b, #f97316, #ec4899);
+            border-color: #be123c;
+        }
+
+        /* =========================================================
+           3. MÀN HÌNH SƠ ĐỒ GIẢI ĐẤU (TOURNAMENT BRACKET)
+           ========================================================= */
+        #bracket-screen {
+            width: 100%;
+            max-width: 720px;
+            height: 100dvh;
+            padding: 8px;
+            z-index: 28;
+            display: flex;
+            flex-direction: column;
+        }
+        .bracket-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3.5px solid #f59e0b;
+            border-radius: 22px;
+            padding: 10px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+        }
+        .bracket-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .bracket-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: #b45309;
+        }
+        .bracket-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 10px;
+        }
+        .bracket-columns {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(145px, 1fr));
+            gap: 10px;
+            min-width: 460px;
+            height: 100%;
+            align-items: center;
+        }
+        .bracket-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 10px;
+            height: 100%;
+        }
+        .bracket-round-lbl {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #475569;
+            background: #e2e8f0;
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-bottom: 4px;
+        }
+        .b-match {
+            background: #fff;
+            border: 2.5px solid #cbd5e1;
+            border-radius: 13px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+        }
+        .b-match.current {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+            background: #fffbeb;
+        }
+        .b-match.done { border-color: #86efac; }
+        .b-match-tag {
+            font-size: 9px;
+            font-weight: 900;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+        .b-slot {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 5px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .b-slot.winner {
+            background: #dcfce7;
+            color: #166534;
+            border: 1.5px solid #4ade80;
+        }
+        .b-slot.loser {
+            opacity: 0.45;
+            text-decoration: line-through;
+        }
+        .owner-dot {
+            font-size: 8.5px;
+            font-weight: 900;
+            color: #fff;
+            padding: 1px 4px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+        .owner-dot.p1 { background: #2563eb; }
+        .owner-dot.p2 { background: #e11d48; }
+
+        /* =========================================================
+           4. MÀN HÌNH CHIẾN ĐẤU
+           ========================================================= */
+        #battle-screen {
+            width: 100%;
+            max-width: 720px;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 7px;
+            gap: 5px;
+            position: relative;
+            z-index: 20;
+            transition: transform 0.5s ease, filter 0.5s ease;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.93);
+            border: 2px solid #fff;
+            border-radius: 14px;
+            padding: 4px 7px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+        }
+        .icon-btn {
+            padding: 5px 8px;
+            font-size: 12px;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+        .icon-btn.sound-on { background: #e0f2fe; border-color: #7dd3fc; }
+        .icon-btn.sound-off { background: #ffe4e6; border-color: #fda4af; }
+        .icon-btn.restart-btn { background: #dcfce7; border-color: #86efac; }
+
+        .scoreboard {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f1f5f9;
+            padding: 3px 9px;
+            border-radius: 11px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 900;
+        }
+        .score-pill { padding: 1px 6px; border-radius: 7px; font-size: 12px; color: #fff; }
+
+        .arena {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            align-items: center;
+            position: relative;
+        }
+        .cat-card {
+            background: rgba(255, 255, 255, 0.93);
+            border-radius: 20px;
+            padding: 7px;
+            height: 100%;
+            max-height: 315px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+            position: relative;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .cat-card.active-turn {
+            transform: scale(1.015);
+            box-shadow: 0 0 0 3.5px #facc15, 0 0 22px rgba(250, 204, 21, 0.65);
+        }
+
+        .cat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3px;
+            margin-bottom: 3px;
+        }
+        .cat-name {
+            font-size: 11.5px;
+            font-weight: 900;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .hp-track {
+            width: 100%;
+            height: 15px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+            border: 1.5px solid #cbd5e1;
+            margin-bottom: 3px;
+        }
+        .hp-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.4s ease, background 0.3s ease;
+            background: linear-gradient(90deg, #34d399, #10b981);
+        }
+        .hp-fill.mid { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+        .hp-fill.low { background: linear-gradient(90deg, #fb7185, #e11d48); }
+        .hp-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 900;
+            color: #0f172a;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.85);
+        }
+
+        .energy-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 3px;
+        }
+        .energy-slots { display: flex; gap: 3px; flex: 1; }
+        .energy-pip {
+            flex: 1;
+            height: 7.5px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            transition: all 0.25s ease;
+        }
+        .energy-label { font-size: 10px; font-weight: 900; white-space: nowrap; }
+
+        .status-badges {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap;
+            min-height: 16px;
+        }
+        .status-tag {
+            font-size: 8.8px;
+            font-weight: 900;
+            padding: 1px 4.5px;
+            border-radius: 6px;
+            border: 1px solid rgba(0,0,0,0.12);
+            white-space: nowrap;
+        }
+
+        .cat-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            min-height: 0;
+        }
+        .cat-wrap {
+            width: 104px;
+            height: 104px;
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.35s ease;
+        }
+        .cat-tiny { transform: scale(0.55) translateY(24px) !important; }
+
+        .commentary-box {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2.5px solid #7dd3fc;
+            border-radius: 14px;
+            padding: 5px 9px;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        #commentary-text {
+            font-size: 11.5px;
+            font-weight: 800;
+            line-height: 1.25;
+            color: #1e293b;
+        }
+
+        .skills-panel {
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #fff;
+            border-radius: 18px;
+            padding: 6px 8px 8px;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+        }
+        .skills-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        #turn-indicator { font-size: 12px; font-weight: 900; }
+        .tap-hint { font-size: 9.8px; font-weight: 700; color: #64748b; }
+
+        #secret-ult-btn {
+            width: 100%;
+            margin-bottom: 6px;
+            padding: 7px 10px;
+            font-size: 12.8px;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #a855f7, #ec4899);
+            background-size: 250% 250%;
+            border: 2.5px solid #fff;
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 4px 0 rgba(0,0,0,0.25);
+            animation: rainbowFlow 2s linear infinite, secretShake 0.45s ease-in-out infinite;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .skill-btn {
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 6px 8px;
+            text-align: left;
+            min-height: 52px;
+            color: #fff;
+        }
+        .skill-top {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 900;
+            line-height: 1.15;
+        }
+        .skill-badge {
+            background: rgba(0, 0, 0, 0.28);
+            color: #fff;
+            font-size: 8.8px;
+            padding: 2px 5px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .skill-desc {
+            font-size: 9.5px;
+            font-weight: 700;
+            opacity: 0.94;
+            margin-top: 2px;
+            line-height: 1.15;
+        }
+        .ult-ready {
+            animation: ultGlow 0.9s ease-in-out infinite alternate;
+            border-color: #fef08a !important;
+        }
+
+        /* =========================================================
+           5. LÔNG MAY MẮN, MODAL TOÁN LỚP 2 & MODAL CHIẾN THẮNG
+           ========================================================= */
+        #lucky-fur-drop {
+            position: fixed;
+            top: 64px;
+            z-index: 60;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: furFloatDown 2s ease-in-out forwards;
+        }
+        .fur-orb {
+            background: radial-gradient(circle, #ffffff 10%, #fef08a 60%, #f59e0b 100%);
+            border: 3px solid #fff;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 20px;
+            box-shadow: 0 0 22px #facc15, 0 0 38px #f472b6;
+            animation: furPulse 0.55s ease-in-out infinite alternate;
+        }
+        .fur-label {
+            margin-top: 4px;
+            background: #0f172a;
+            color: #fef08a;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 75;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .modal-card {
+            background: #fff;
+            border: 4px solid #fbbf24;
+            border-radius: 24px;
+            padding: 16px;
+            max-width: 390px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.32);
+        }
+        .math-q-box {
+            background: #f0f9ff;
+            border: 2.5px dashed #38bdf8;
+            border-radius: 16px;
+            padding: 13px 11px;
+            margin: 10px 0 12px;
+            font-size: 18px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.35;
+        }
+        .math-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .math-opt-btn {
+            padding: 13px 8px;
+            font-size: 20px;
+            background: #fef9c3;
+            border-color: #eab308;
+            color: #0f172a;
+        }
+        .math-opt-btn.correct { background: #4ade80 !important; border-color: #16a34a !important; color: #fff !important; }
+        .math-opt-btn.wrong { background: #fda4af !important; border-color: #e11d48 !important; color: #fff !important; }
+        .math-feedback {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 900;
+            min-height: 22px;
+        }
+
+        /* =========================================================
+           6. HIỆU ỨNG ĐẶC BIỆT & ĐẠO CỤ HÀI HƯỚC
+           ========================================================= */
+        #vfx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
+        #disco-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 15; opacity: 0; mix-blend-mode: overlay; }
+        .disco-active { opacity: 0.72 !important; animation: discoBg 0.24s steps(1) infinite; }
+
+        #laser-dot {
+            position: fixed; width: 16px; height: 16px; border-radius: 50%;
+            background: #ff0033; box-shadow: 0 0 12px #ff0033, 0 0 24px #ff0033;
+            z-index: 65; pointer-events: none; transition: left 0.18s linear, top 0.18s linear;
+        }
+        #giant-yarn {
+            position: fixed; top: 38%; left: -140px; font-size: 92px;
+            z-index: 65; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.3));
+        }
+        #carton-box {
+            position: fixed; top: -120px; font-size: 86px;
+            z-index: 65; pointer-events: none; transform: translateX(-50%);
+            transition: top 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #ufo-ship {
+            position: fixed; top: 7%; left: 50%; transform: translateX(-50%);
+            z-index: 65; pointer-events: none; display: flex; flex-direction: column; align-items: center;
+        }
+        .ufo-beam {
+            width: 90px; height: 210px;
+            background: linear-gradient(180deg, rgba(74, 222, 128, 0.75), rgba(74, 222, 128, 0.05));
+            clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+            margin-top: -8px;
+        }
+
+        .floating-text {
+            position: absolute; left: 50%; top: 40%; pointer-events: none; z-index: 45;
+            font-weight: 900; font-size: 15.5px; white-space: nowrap;
+            text-shadow: 0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 4px 8px rgba(0,0,0,0.22);
+            animation: floatUp 1.25s ease-out forwards;
+        }
+        .floating-text.sub {
+            top: 56%;
+            font-size: 12.5px;
+        }
+        .speech-bubble {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            background: #fff; border: 2.5px solid #1e293b; border-radius: 14px;
+            padding: 4px 9px; font-size: 10.5px; font-weight: 900; color: #0f172a;
+            white-space: nowrap; z-index: 48; box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            animation: popBubble 1.85s ease-out forwards; pointer-events: none;
+        }
+
+        /* =========================================================
+           7. KEYFRAMES
+           ========================================================= */
+        @keyframes catIdle { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-5px) scaleY(1.03); } }
+        .cat-idle { animation: catIdle 1.6s ease-in-out infinite; }
+        @keyframes catSquish { 0% { transform: scale(1,1); } 35% { transform: scale(1.18,0.82); } 70% { transform: scale(0.92,1.1); } 100% { transform: scale(1,1); } }
+        .cat-squish { animation: catSquish 0.4s ease-out; }
+        @keyframes catFluffyBounce { 0%,100% { transform: scale(1); } 30% { transform: scale(1.36) translateY(-16px); } 65% { transform: scale(1.25) translateY(0); } }
+        .cat-fluffy-bounce { animation: catFluffyBounce 0.8s ease-in-out; }
+        @keyframes catSlipRoll { 0% { transform: rotate(0); } 50% { transform: translateX(22px) rotate(360deg) scale(0.9); } 100% { transform: rotate(720deg); } }
+        .cat-slip-roll { animation: catSlipRoll 0.72s ease-in-out; }
+        @keyframes catFlat { 0% { transform: scale(1,1); } 25%, 75% { transform: scale(1.42, 0.22) translateY(34px); } 100% { transform: scale(1,1); } }
+        .cat-flat { animation: catFlat 1.1s ease-in-out; }
+        @keyframes catDiscoDance { 0%,100% { transform: rotate(180deg) translateY(0); } 50% { transform: rotate(180deg) translateY(-15px); } }
+        .cat-disco { animation: catDiscoDance 0.35s ease-in-out infinite; }
+        @keyframes catZeroG { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-42px) rotate(180deg); } }
+        .cat-zerog { animation: catZeroG 1.5s ease-in-out; }
+        @keyframes attackRight { 0% { transform: translateX(0); } 35% { transform: translateX(-14px) rotate(-8deg); } 65% { transform: translateX(46px) rotate(10deg) scale(1.1); } 100% { transform: translateX(0); } }
+        .cat-attack-right { animation: attackRight 0.5s cubic-bezier(0.22,1,0.36,1); }
+        @keyframes attackLeft { 0% { transform: translateX(0); } 35% { transform: translateX(14px) rotate(8deg); } 65% { transform: translateX(-46px) rotate(-10deg) scale(1.1); } 100% { transform: translateX(0); } }
+        .cat-attack-left { animation: attackLeft 0.5s cubic-bezier(0.22,1,0.36,1); }
+        @keyframes catHit { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px) rotate(-6deg); filter: brightness(1.4); } 55% { transform: translateX(10px) rotate(6deg); } }
+        .cat-hit { animation: catHit 0.45s ease-in-out; }
+        @keyframes screenShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-7px,-5px); } 45% { transform: translate(7px,5px); } 70% { transform: translate(-5px,5px); } }
+        .shake-screen { animation: screenShake 0.45s ease-in-out; }
+        .blackhole-warp { transform: rotate(-6deg) scale(0.95); filter: hue-rotate(150deg) contrast(1.25); }
+        .disco-tilt { transform: rotate(4deg); }
+        @keyframes ultGlow { from { box-shadow: 0 0 8px #facc15, 0 4px 0 rgba(0,0,0,0.25); } to { box-shadow: 0 0 22px #facc15, 0 0 34px #ec4899, 0 4px 0 rgba(0,0,0,0.25); } }
+        @keyframes rainbowFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes secretShake { 0%,100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-1.5deg) scale(1.02); } 75% { transform: rotate(1.5deg) scale(1.02); } }
+        @keyframes furFloatDown { 0% { transform: translate(-50%,-20px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-50%,150px); opacity: 1; } }
+        @keyframes furPulse { from { transform: scale(0.94); } to { transform: scale(1.08); } }
+        @keyframes discoBg { 0% { background: rgba(239,68,68,0.5); } 25% { background: rgba(250,204,21,0.5); } 50% { background: rgba(34,197,94,0.5); } 75% { background: rgba(168,85,247,0.5); } }
+        @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%,0) scale(0.75); } 25% { opacity: 1; transform: translate(-50%,-20px) scale(1.12); } 100% { opacity: 0; transform: translate(-50%,-66px) scale(0.95); } }
+        @keyframes popBubble { 0% { opacity: 0; transform: translate(-50%,8px) scale(0.6); } 15% { opacity: 1; transform: translate(-50%,0) scale(1.04); } 85% { opacity: 1; transform: translate(-50%,-4px); } 100% { opacity: 0; transform: translate(-50%,-12px); } }
+
+        @media (min-width: 600px) {
+            .cat-wrap { width: 132px; height: 132px; }
+            #commentary-text { font-size: 13px; }
+            .skill-top { font-size: 12.8px; }
+            .skill-desc { font-size: 10.5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lớp hiệu ứng Canvas & Đạo cụ -->
+    <canvas id="vfx-canvas"></canvas>
+    <div id="disco-overlay"></div>
+    <div id="laser-dot" class="hidden"></div>
+    <div id="giant-yarn" class="hidden">🧶</div>
+    <div id="carton-box" class="hidden">📦</div>
+    <div id="ufo-ship" class="hidden">
+        <div style="font-size: 56px; line-height: 1;">🛸</div>
+        <div class="ufo-beam"></div>
+    </div>
+
+    <!-- ==================== 1. MÀN HÌNH CHÍNH & CHỌN MÈO ==================== -->
+    <div id="menu-screen">
+        <div class="menu-card">
+            <div class="menu-top-row">
+                <div class="menu-title">
+                    ĐẠI CHIẾN MÈO TRẮNG
+                    <small>✨ 12 NGUYÊN TỐ VŨ TRỤ — BẢN GIẢI ĐẤU</small>
+                </div>
+                <div class="mode-pills">
+                    <button id="mode-2p-btn" class="game-btn mode-pill active" onclick="selectMode('2p')">👨‍👦 2P</button>
+                    <button id="mode-ai-btn" class="game-btn mode-pill inactive" onclick="selectMode('ai')">🤖 CPU</button>
+                    <button id="menu-sound-btn" class="game-btn icon-btn sound-on" onclick="toggleSound()" title="Âm thanh">🔊</button>
+                </div>
+            </div>
+
+            <!-- Chọn Đấu Đơn 1v1 hoặc Giải Đấu 4v4 -->
+            <div class="format-row">
+                <button id="fmt-single-btn" class="game-btn format-btn active" onclick="selectFormat('single')">⚔️ Đấu Đơn (1 vs 1)</button>
+                <button id="fmt-tourney-btn" class="game-btn format-btn inactive" onclick="selectFormat('tourney')">🏆 Giải Đấu (4 vs 4)</button>
+            </div>
+
+            <!-- Xem trước đội hình P1 vs P2 -->
+            <div class="versus-preview">
+                <div id="slot-p1" class="preview-slot selecting-p1" onclick="setPickingSide(1)">
+                    <div class="preview-header" style="color:#2563eb;">
+                        <span>🔵 P1 (BA)</span>
+                        <span id="count-p1">1/1</span>
+                    </div>
+                    <div id="team-row-p1" class="team-icons-row"></div>
+                    <button class="game-btn mini-rand-btn" id="rand-btn-p1" onclick="event.stopPropagation(); randomizeSide(1)">🎲 Ngẫu Nhiên</button>
+                </div>
+                <div class="vs-center">VS</div>
+                <div id="slot-p2" class="preview-slot" onclick="setPickingSide(2)">
+                    <div class="preview-header" style="color:#e11d48;">
+                        <span id="role-lbl-p2">🔴 P2 (CON)</span>
+                        <span id="count-p2">1/1</span>
+                    </div>
+                    <div id="team-row-p2" class="team-icons-row"></div>
+                    <button class="game-btn mini-rand-btn" id="rand-btn-p2" onclick="event.stopPropagation(); randomizeSide(2)">🎲 Ngẫu Nhiên</button>
+                </div>
+            </div>
+
+            <!-- Mô tả Thế Mạnh Riêng của mèo đang xem -->
+            <div id="passive-info-bar" class="passive-info-bar">
+                ⚡ Lôi Miêu (Sấm Sét): Tia Chớp Nhanh — 25% làm tê địch (-15% công) & dễ tích thêm +1 NL.
+            </div>
+
+            <!-- Lưới 12 Chiến Binh Mèo Trắng -->
+            <div id="roster-grid" class="roster-grid"></div>
+
+            <!-- Nút Bắt Đầu -->
+            <button id="start-main-btn" class="game-btn start-btn" onclick="startFromMenu()">BẮT ĐẦU ĐẠI CHIẾN! ⚔️</button>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MÀN HÌNH SƠ ĐỒ GIẢI ĐẤU (BRACKET) ==================== -->
+    <div id="bracket-screen" class="hidden">
+        <div class="bracket-card">
+            <div class="bracket-header">
+                <button class="game-btn icon-btn" onclick="goToMenu()">🏠 Menu</button>
+                <div class="bracket-title">🏆 SƠ ĐỒ GIẢI ĐẤU 8 MÈO</div>
+                <button id="bracket-sound-btn" class="game-btn icon-btn sound-on" onclick="toggleSound()">🔊</button>
+            </div>
+
+            <div class="bracket-scroll">
+                <div class="bracket-columns">
+                    <div class="bracket-col">
+                        <div class="bracket-round-lbl">⚔️ TỨ KẾT (4 TRẬN)</div>
+                        <div id="col-qf" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    </div>
+                    <div class="bracket-col">
+                        <div class="bracket-round-lbl">🔥 BÁN KẾT (2 TRẬN)</div>
+                        <div id="col-sf" style="display:flex;flex-direction:column;gap:28px;"></div>
+                    </div>
+                    <div class="bracket-col">
+                        <div class="bracket-round-lbl">👑 CHUNG KẾT</div>
+                        <div id="col-fn"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="next-match-btn" class="game-btn start-btn" onclick="launchNextTournamentMatch()">
+                TIẾP TỤC TRẬN KẾ TIẾP ⚔️
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 3. MÀN HÌNH CHIẾN ĐẤU ==================== -->
+    <div id="battle-screen" class="hidden">
+        <header class="top-bar">
+            <button class="game-btn icon-btn" onclick="exitBattle()" id="exit-battle-btn">🔄 Đổi Mèo</button>
+            <div class="scoreboard" id="scoreboard-box">
+                <span id="score-name-p1" style="color:#2563eb;">P1</span>
+                <span class="score-pill" id="score-p1" style="background:#2563eb;">0</span>
+                <span style="color:#94a3b8;">-</span>
+                <span class="score-pill" id="score-p2" style="background:#e11d48;">0</span>
+                <span id="score-name-p2" style="color:#e11d48;">P2</span>
+            </div>
+            <div style="display:flex; gap:5px;">
+                <button id="sound-btn" class="game-btn icon-btn sound-on" onclick="toggleSound()" title="Âm thanh">🔊</button>
+                <button id="restart-battle-btn" class="game-btn icon-btn restart-btn" onclick="restartSingleMatch()" title="Chơi lại">🔁</button>
+            </div>
+        </header>
+
+        <main class="arena">
+            <!-- Mèo Bên Trái (1) -->
+            <div id="card-p1" class="cat-card">
+                <div>
+                    <div class="cat-header">
+                        <span class="cat-name" id="label-p1">⚡ Lôi Miêu</span>
+                    </div>
+                    <div class="hp-track">
+                        <div id="hp-bar-p1" class="hp-fill" style="width:100%;"></div>
+                        <span id="hp-text-p1" class="hp-text">120 / 120</span>
+                    </div>
+                    <div class="energy-row">
+                        <div class="energy-slots" id="energy-p1"></div>
+                        <span class="energy-label" id="energy-txt-p1">⚡0/4</span>
+                    </div>
+                    <div class="status-badges" id="status-p1"></div>
+                </div>
+                <div class="cat-stage" onclick="petCat(1)">
+                    <div id="cat-wrap-p1" class="cat-wrap cat-idle"></div>
+                </div>
+            </div>
+
+            <!-- Mèo Bên Phải (2) -->
+            <div id="card-p2" class="cat-card">
+                <div>
+                    <div class="cat-header">
+                        <span class="cat-name" id="label-p2">🌪️ Phong Miêu</span>
+                    </div>
+                    <div class="hp-track">
+                        <div id="hp-bar-p2" class="hp-fill" style="width:100%;"></div>
+                        <span id="hp-text-p2" class="hp-text">120 / 120</span>
+                    </div>
+                    <div class="energy-row">
+                        <div class="energy-slots" id="energy-p2"></div>
+                        <span class="energy-label" id="energy-txt-p2">🌪️0/4</span>
+                    </div>
+                    <div class="status-badges" id="status-p2"></div>
+                </div>
+                <div class="cat-stage" onclick="petCat(2)">
+                    <div id="cat-wrap-p2" class="cat-wrap cat-idle"></div>
+                </div>
+            </div>
+        </main>
+
+        <div class="commentary-box">
+            <p id="commentary-text">🐾 Trận chiến bắt đầu! Chạm vào mèo để nghe Meo~! nhé!</p>
+        </div>
+
+        <section class="skills-panel">
+            <div class="skills-header">
+                <span id="turn-indicator">⚡ Lượt của P1!</span>
+                <span class="tap-hint">Chạm mèo = Meo~! 🐾</span>
+            </div>
+            <button id="secret-ult-btn" class="game-btn hidden" onclick="triggerSecretUltimate()">
+                ❓ CHIÊU BÍ MẬT VŨ TRỤ!! ✨🛸
+            </button>
+            <div id="skills-grid" class="skills-grid"></div>
+        </section>
+    </div>
+
+    <!-- ==================== MODAL THỬ THÁCH TOÁN LỚP 2 (CHỈ CỘNG & TRỪ) ==================== -->
+    <div id="math-modal" class="modal-backdrop hidden">
+        <div class="modal-card" style="border-color:#38bdf8;">
+            <div style="font-size:34px; margin-bottom:2px;">🧠🧮🐱</div>
+            <h2 style="font-size:18px; font-weight:900; color:#0284c7;">🧠 THỬ THÁCH TOÁN LỚP 2!</h2>
+            <p id="math-player-sub" style="font-size:11.5px; font-weight:800; color:#64748b; margin-top:2px;">
+                Chỉ Cộng & Trừ — Giải đúng nhận 🧠 CÔNG+THỦ (2 lượt)!
+            </p>
+            <div id="math-question" class="math-q-box">38 + 25 = ?</div>
+            <div id="math-options" class="math-options"></div>
+            <div id="math-feedback" class="math-feedback"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CHIẾN THẮNG / NHÀ VÔ ĐỊCH ==================== -->
+    <div id="victory-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div id="victory-trophy" style="font-size:46px; margin-bottom:4px;">🏆</div>
+            <h2 id="winner-title" style="font-size:20px; font-weight:900; color:#f59e0b; margin-bottom:4px;">CHIẾN THẮNG!</h2>
+            <p id="winner-subtitle" style="font-size:12.5px; font-weight:800; color:#475569; margin-bottom:10px;"></p>
+            <div id="winner-cat-preview" style="width:120px; height:120px; margin:0 auto 14px;"></div>
+            <button id="victory-primary-btn" class="game-btn start-btn" onclick="onVictoryPrimary()" style="margin-bottom:8px;">ĐẤU TIẾP ⚔️</button>
+            <button id="victory-secondary-btn" class="game-btn" onclick="goToMenu()" style="width:100%; padding:10px; background:#e0f2fe; border-color:#38bdf8; color:#0369a1;">Về Menu Chính 🏠</button>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. HỆ THỐNG ÂM THANH WEB AUDIO API (TỔNG HỢP 100% KHÔNG CẦN FILE)
+           ===================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            ['sound-btn', 'menu-sound-btn', 'bracket-sound-btn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.textContent = soundEnabled ? '🔊' : '🔇';
+                    btn.className = `game-btn icon-btn ${soundEnabled ? 'sound-on' : 'sound-off'}`;
+                }
+            });
+            if (soundEnabled) { initAudio(); playMeow(1.1); }
+        }
+
+        function playMeow(pitch = 1.0) {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+            osc.type = 'triangle';
+            const b = 520 * pitch;
+            osc.frequency.setValueAtTime(b * 0.85, t);
+            osc.frequency.exponentialRampToValueAtTime(b * 1.48, t + 0.1);
+            osc.frequency.exponentialRampToValueAtTime(b * 0.9, t + 0.32);
+            f.type = 'bandpass'; f.frequency.setValueAtTime(1250 * pitch, t); f.Q.setValueAtTime(2.5, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.28, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+            osc.connect(f); f.connect(g); g.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.36);
+        }
+
+        function playElementSound(elId, isBig = false) {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            if (elId === 'lightning' || elId === 'cyber') {
+                const dur = isBig ? 0.68 : 0.28;
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.4));
+                const src = audioCtx.createBufferSource(); src.buffer = buf;
+                const f = audioCtx.createBiquadFilter(); f.type = 'bandpass';
+                f.frequency.setValueAtTime(elId === 'cyber' ? 1800 : 600, t);
+                f.frequency.exponentialRampToValueAtTime(110, t + dur);
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(isBig ? 0.38 : 0.22, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+                src.start(t);
+            } else if (elId === 'wind' || elId === 'water' || elId === 'ice') {
+                const dur = isBig ? 0.72 : 0.34;
+                const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+                const src = audioCtx.createBufferSource(); src.buffer = buf;
+                const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.Q.setValueAtTime(4.5, t);
+                f.frequency.setValueAtTime(elId === 'ice' ? 1200 : 320, t);
+                f.frequency.exponentialRampToValueAtTime(isBig ? 1450 : 920, t + dur * 0.45);
+                f.frequency.exponentialRampToValueAtTime(220, t + dur);
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.01, t);
+                g.gain.linearRampToValueAtTime(isBig ? 0.32 : 0.2, t + dur * 0.3);
+                g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+                src.start(t);
+            } else if (elId === 'fire' || elId === 'earth' || elId === 'metal') {
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = elId === 'metal' ? 'square' : 'sawtooth';
+                osc.frequency.setValueAtTime(elId === 'metal' ? 420 : 180, t);
+                osc.frequency.exponentialRampToValueAtTime(55, t + (isBig ? 0.52 : 0.26));
+                g.gain.setValueAtTime(isBig ? 0.3 : 0.18, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + (isBig ? 0.55 : 0.28));
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(t); osc.stop(t + 0.58);
+            } else {
+                playSparkle();
+            }
+        }
+
+        function playSparkle() {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            [659, 880, 1046, 1318, 1568].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t + i * 0.055);
+                g.gain.setValueAtTime(0.15, t + i * 0.055);
+                g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.22);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(t + i * 0.055); osc.stop(t + i * 0.055 + 0.24);
+            });
+        }
+
+        function playBoing() {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(160, t);
+            osc.frequency.exponentialRampToValueAtTime(520, t + 0.14);
+            osc.frequency.exponentialRampToValueAtTime(220, t + 0.28);
+            osc.frequency.exponentialRampToValueAtTime(420, t + 0.38);
+            g.gain.setValueAtTime(0.26, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.44);
+        }
+
+        function playBonk() {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(280, t);
+            osc.frequency.exponentialRampToValueAtTime(65, t + 0.16);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.2);
+        }
+
+        function playUFO() {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(), lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain(), g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, t);
+            osc.frequency.exponentialRampToValueAtTime(980, t + 0.45);
+            lfo.frequency.setValueAtTime(14, t); lfoGain.gain.setValueAtTime(95, t);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+            g.gain.setValueAtTime(0.16, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(t); lfo.start(t); osc.stop(t + 0.56); lfo.stop(t + 0.56);
+        }
+
+        function playDisco() {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            [523, 659, 784, 1046, 784, 659, 880, 1175].forEach((n, i) => {
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(n, t + i * 0.1);
+                g.gain.setValueAtTime(0.11, t + i * 0.1);
+                g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.09);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(t + i * 0.1); osc.stop(t + i * 0.1 + 0.1);
+            });
+        }
+
+        function playVictory() {
+            if (!soundEnabled) return;
+            initAudio(); if (!audioCtx) return;
+            const t = audioCtx.currentTime;
+            [523, 659, 784, 659, 1046].forEach((n, i) => {
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(n, t + i * 0.12);
+                g.gain.setValueAtTime(0.22, t + i * 0.12);
+                g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + (i === 4 ? 0.55 : 0.15));
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(t + i * 0.12); osc.stop(t + i * 0.12 + 0.6);
+            });
+        }
+
+        /* =====================================================================
+           2. 12 CHIẾN BINH MÈO TRẮNG + THẾ MẠNH RIÊNG + KHẮC CHẾ TỰ NHIÊN
+           ===================================================================== */
+        const ELEMENTS = [
+            {
+                id: 'lightning', name: 'Lôi Miêu', sys: 'Sấm Sét', icon: '⚡', maxHp: 120,
+                color: '#7c3aed', secondary: '#facc15', vfxEmoji: ['⚡', '🌩️', '✨'],
+                traitName: 'Tia Chớp Nhanh',
+                traitDesc: 'Đòn đánh có 25% làm tê nhẹ (-15% công địch) & dễ tích thêm +1 NL.',
+                skills: [
+                    { name: 'Giật Tĩnh Điện', icon: '⚡', type: 'atk', min: 13, max: 16, energy: 1, desc: '13-16 ST • Dễ +1 NL • +1⚡' },
+                    { name: 'Móng Vuốt Sét', icon: '🐾', type: 'tech', min: 10, max: 13, energy: 1, fx: 'numb', desc: '10-13 ST • Tê nhẹ (-15% công) • +1⚡' },
+                    { name: 'Tụ Điện Bảo Vệ', icon: '🔋', type: 'def', heal: 8, shield: 12, energy: 1, desc: '+8 HP • +12 Giáp • +1⚡' },
+                    { name: 'Lôi Đình Vạn Thú', icon: '🌩️', type: 'ult', min: 34, max: 39, cost: 4, desc: '34-39 ST SẤM SÉT • Cần 4/4⚡' }
+                ]
+            },
+            {
+                id: 'wind', name: 'Phong Miêu', sys: 'Gió Bão', icon: '🌪️', maxHp: 120,
+                color: '#0d9488', secondary: '#2dd4bf', vfxEmoji: ['🌪️', '💨', '🍃'],
+                traitName: 'Lướt Gió',
+                traitDesc: '18% tỉ lệ né nhẹ (giảm 50% sát thương đòn đánh tới) & ra đòn linh hoạt.',
+                skills: [
+                    { name: 'Cú Tát Lốc Xoáy', icon: '💨', type: 'atk', min: 13, max: 17, energy: 1, desc: '13-17 ST • +1🌪️' },
+                    { name: 'Bão Lông Mèo', icon: '🤧', type: 'tech', min: 10, max: 13, energy: 1, fx: 'weaken', desc: '10-13 ST • Địch hắt xì yếu đi • +1🌪️' },
+                    { name: 'Thuận Chiều Gió', icon: '☁️', type: 'def', heal: 8, shield: 12, energy: 1, desc: '+8 HP • +12 Giáp • +1🌪️' },
+                    { name: 'Cuồng Phong Cấp 12', icon: '🌪️', type: 'ult', min: 34, max: 39, cost: 4, desc: '34-39 ST BÃO TỐ • Cần 4/4🌪️' }
+                ]
+            },
+            {
+                id: 'ice', name: 'Băng Miêu', sys: 'Băng', icon: '❄️', maxHp: 120,
+                color: '#0284c7', secondary: '#7dd3fc', vfxEmoji: ['❄️', '🧊', '⛄'],
+                traitName: 'Hàn Khí',
+                traitDesc: 'Chiêu băng làm lạnh (-15% công địch), tuyệt chiêu đóng băng giảm tốc tích NL.',
+                skills: [
+                    { name: 'Phi Tiêu Băng', icon: '🧊', type: 'atk', min: 12, max: 16, energy: 1, fx: 'chill', desc: '12-16 ST • Làm lạnh • +1❄️' },
+                    { name: 'Thổi Hơi Lạnh', icon: '🌬️', type: 'tech', min: 9, max: 12, energy: 1, fx: 'chill', desc: '9-12 ST • Địch lạnh -15% công • +1❄️' },
+                    { name: 'Khiên Băng Giá', icon: '🛡️', type: 'def', heal: 6, shield: 15, energy: 1, desc: '+6 HP • +15 Giáp • +1❄️' },
+                    { name: 'Kỷ Băng Hà Mèo Trắng', icon: '❄️', type: 'ult', min: 33, max: 38, cost: 4, fx: 'freezeDrain', desc: '33-38 ST • Đóng băng -1 NL địch • 4/4❄️' }
+                ]
+            },
+            {
+                id: 'fire', name: 'Hỏa Miêu', sys: 'Lửa', icon: '🔥', maxHp: 120,
+                color: '#dc2626', secondary: '#f97316', vfxEmoji: ['🔥', '🌶️', '💥'],
+                traitName: 'Lửa Âm Ỉ',
+                traitDesc: 'Đòn tấn công có tỉ lệ gây thiêu đốt nhẹ (địch mất thêm 5 HP/lượt trong 2 lượt).',
+                skills: [
+                    { name: 'Cầu Lửa Xù Lông', icon: '🔥', type: 'atk', min: 13, max: 17, energy: 1, desc: '13-17 ST • Dễ gây Bỏng • +1🔥' },
+                    { name: 'Hơi Thở Ớt Cay', icon: '🌶️', type: 'tech', min: 10, max: 13, energy: 1, fx: 'burn', desc: '10-13 ST • Chắc chắn Bỏng 2 lượt • +1🔥' },
+                    { name: 'Tắm Nắng Nạp Lửa', icon: '☀️', type: 'def', heal: 8, shield: 10, energy: 1, desc: '+8 HP • +10 Giáp • +1🔥' },
+                    { name: 'Siêu Tân Tinh Bếp Ga', icon: '💥', type: 'ult', min: 35, max: 40, cost: 4, fx: 'burn', desc: '35-40 ST + Bỏng • Cần 4/4🔥' }
+                ]
+            },
+            {
+                id: 'earth', name: 'Thổ Miêu', sys: 'Đất Đá', icon: '🪨', maxHp: 130,
+                color: '#92400e', secondary: '#d97706', vfxEmoji: ['🪨', '🧱', '☄️'],
+                traitName: 'Giáp Đá',
+                traitDesc: 'Bền bỉ hơn (130 HP) & chiêu thủ tạo khiên dày hơn, sát thương cơ bản giảm nhẹ 1-2đ.',
+                skills: [
+                    { name: 'Ném Sỏi Xúc Cát', icon: '🪨', type: 'atk', min: 11, max: 15, energy: 1, desc: '11-15 ST • +1🪨' },
+                    { name: 'Động Đất Dậm Chân', icon: '🌋', type: 'tech', min: 9, max: 12, energy: 1, fx: 'shieldSmall', desc: '9-12 ST • +10 Giáp • +1🪨' },
+                    { name: 'Hóa Đá Kiên Cố', icon: '🗿', type: 'def', heal: 6, shield: 20, energy: 1, desc: '+6 HP • +20 Giáp Đá • +1🪨' },
+                    { name: 'Thiên Thạch Chậu Cát', icon: '☄️', type: 'ult', min: 33, max: 38, cost: 4, desc: '33-38 ST ĐỊA CHẤN • Cần 4/4🪨' }
+                ]
+            },
+            {
+                id: 'water', name: 'Thủy Miêu', sys: 'Nước', icon: '💧', maxHp: 120,
+                color: '#2563eb', secondary: '#38bdf8', vfxEmoji: ['💧', '🫧', '🌊'],
+                traitName: 'Dòng Chảy Hồi Sinh',
+                traitDesc: 'Có chiêu vừa đánh địch vừa hồi +8~12 HP, mọi hiệu ứng hồi máu mạnh hơn +20%.',
+                skills: [
+                    { name: 'Súng Phun Nước', icon: '💦', type: 'atk', min: 12, max: 16, energy: 1, desc: '12-16 ST • +1💧' },
+                    { name: 'Bong Bóng Hồi Sinh', icon: '🫧', type: 'tech', min: 9, max: 12, energy: 1, fx: 'waterHeal', desc: '9-12 ST • Hồi +8~12 HP • +1💧' },
+                    { name: 'Màn Sương Ẩn Thân', icon: '🌫️', type: 'def', heal: 11, shield: 10, energy: 1, desc: '+11 HP (+20%) • +10 Giáp • +1💧' },
+                    { name: 'Sóng Thần Sữa Tươi', icon: '🌊', type: 'ult', min: 32, max: 37, cost: 4, fx: 'waterUltHeal', desc: '32-37 ST • Hồi +10 HP • 4/4💧' }
+                ]
+            },
+            {
+                id: 'light', name: 'Quang Miêu', sys: 'Ánh Sáng', icon: '✨', maxHp: 120,
+                color: '#ca8a04', secondary: '#fde047', vfxEmoji: ['✨', '☀️', '🌈'],
+                traitName: 'Chói Lòa Thanh Tẩy',
+                traitDesc: 'Chiêu ánh sáng làm chói nhẹ (-20% công địch) & tự xóa bỏng/tê khi hồi phục.',
+                skills: [
+                    { name: 'Tia Nắng Chói Chang', icon: '☀️', type: 'atk', min: 13, max: 16, energy: 1, desc: '13-16 ST • +1✨' },
+                    { name: 'Chớp Đèn Flash', icon: '📸', type: 'tech', min: 10, max: 13, energy: 1, fx: 'dazzle', desc: '10-13 ST • Chói mắt (-20% công) • +1✨' },
+                    { name: 'Tắm Nắng Thanh Tẩy', icon: '🌟', type: 'def', heal: 12, shield: 8, cleanse: true, energy: 1, desc: '+12 HP • Xóa hiệu ứng xấu • +1✨' },
+                    { name: 'Cầu Vồng Thái Dương', icon: '🌈', type: 'ult', min: 34, max: 39, cost: 4, desc: '34-39 ST ÁNH SÁNG • Cần 4/4✨' }
+                ]
+            },
+            {
+                id: 'dark', name: 'Ám Miêu', sys: 'Bóng Tối', icon: '🌑', maxHp: 120,
+                color: '#4c1d95', secondary: '#a855f7', vfxEmoji: ['🌑', '🦇', '💜'],
+                traitName: 'Hút Sinh Lực',
+                traitDesc: 'Chiêu hút 35% sát thương thành HP cho mình & đòn đánh xuyên qua một phần khiên.',
+                skills: [
+                    { name: 'Vuốt Bóng Đêm', icon: '🐾', type: 'atk', min: 13, max: 17, energy: 1, desc: '13-17 ST • Xuyên nhẹ khiên • +1🌑' },
+                    { name: 'Hút Hồn Pate', icon: '🥫', type: 'tech', min: 11, max: 14, energy: 1, fx: 'lifesteal35', desc: '11-14 ST • Hút 35% ST thành HP • +1🌑' },
+                    { name: 'Ẩn Mình Trong Bóng', icon: '🌑', type: 'def', heal: 8, shield: 13, energy: 1, desc: '+8 HP • +13 Giáp • +1🌑' },
+                    { name: 'Hố Đen Màn Đêm', icon: '🕳️', type: 'ult', min: 34, max: 39, cost: 4, fx: 'lifesteal35', desc: '34-39 ST • Hút 35% HP • 4/4🌑' }
+                ]
+            },
+            {
+                id: 'plant', name: 'Mộc Miêu', sys: 'Cây Cối', icon: '🌿', maxHp: 120,
+                color: '#15803d', secondary: '#4ade80', vfxEmoji: ['🌿', '🌸', '🍀'],
+                traitName: 'Mầm Sống Tái Sinh',
+                traitDesc: 'Đầu mỗi lượt tự hồi +4 HP & chiêu dây leo vừa trói nhẹ vừa hồi chút máu.',
+                skills: [
+                    { name: 'Roi Dây Leo', icon: '🌿', type: 'atk', min: 12, max: 16, energy: 1, desc: '12-16 ST • +1🌿' },
+                    { name: 'Dây Leo Trói Nhẹ', icon: '🌸', type: 'tech', min: 9, max: 12, energy: 1, fx: 'vineHeal', desc: '9-12 ST • Trói nhẹ + Hồi 6 HP • +1🌿' },
+                    { name: 'Bén Rễ Cố Thủ', icon: '🌳', type: 'def', heal: 10, shield: 11, energy: 1, desc: '+10 HP • +11 Giáp • +1🌿' },
+                    { name: 'Đại Lâm Cỏ Mèo', icon: '🍀', type: 'ult', min: 32, max: 38, cost: 4, desc: '32-38 ST CATNIP • Cần 4/4🌿' }
+                ]
+            },
+            {
+                id: 'metal', name: 'Kim Miêu', sys: 'Kim Loại', icon: '⚙️', maxHp: 120,
+                color: '#475569', secondary: '#94a3b8', vfxEmoji: ['⚙️', '🔧', '🔩'],
+                traitName: 'Giáp Thép Phản Đòn',
+                traitDesc: 'Khi nhận sát thương trực tiếp từ đối thủ, tự động phản lại 4 ST kim loại.',
+                skills: [
+                    { name: 'Cú Đấm Cờ Lê', icon: '🔧', type: 'atk', min: 13, max: 16, energy: 1, desc: '13-16 ST • +1⚙️' },
+                    { name: 'Đinh Ốc Bắn Tỉa', icon: '🔩', type: 'tech', min: 10, max: 14, energy: 1, fx: 'shieldSmall', desc: '10-14 ST • +8 Giáp • +1⚙️' },
+                    { name: 'Giáp Thép Cứng Cáp', icon: '🛡️', type: 'def', heal: 5, shield: 16, energy: 1, desc: '+5 HP • +16 Giáp • +1⚙️' },
+                    { name: 'Robot Mèo Khổng Lồ', icon: '🤖', type: 'ult', min: 34, max: 39, cost: 4, desc: '34-39 ST SIÊU THÉP • Cần 4/4⚙️' }
+                ]
+            },
+            {
+                id: 'cyber', name: 'Cơ Khí Miêu', sys: 'Công Nghệ', icon: '🤖', maxHp: 120,
+                color: '#0891b2', secondary: '#c084fc', vfxEmoji: ['🤖', '📡', '⚡'],
+                traitName: 'Quét Phân Tích',
+                traitDesc: 'Dùng chiêu thủ/hỗ trợ tạo Khiên Năng Lượng +10 & 20% cơ hội nhận thêm +1 NL.',
+                skills: [
+                    { name: 'Tia Laser Chuột Quang', icon: '🖱️', type: 'atk', min: 13, max: 16, energy: 1, desc: '13-16 ST • +1🤖' },
+                    { name: 'Hack Wifi Địch', icon: '📶', type: 'tech', min: 10, max: 13, energy: 1, fx: 'drain', desc: '10-13 ST • Tước 1 NL địch • +1🤖' },
+                    { name: 'Tường Lửa Năng Lượng', icon: '🧱', type: 'def', heal: 6, shield: 10, energy: 1, desc: '+6 HP • Khiên NL +10 • +1🤖' },
+                    { name: 'Vệ Tinh Phóng Điện Tử', icon: '🛰️', type: 'ult', min: 34, max: 39, cost: 4, desc: '34-39 ST VỆ TINH • Cần 4/4🤖' }
+                ]
+            },
+            {
+                id: 'magic', name: 'Pháp Miêu', sys: 'Phép Thuật Cổ', icon: '🔮', maxHp: 120,
+                color: '#9333ea', secondary: '#f472b6', vfxEmoji: ['🔮', '✨', '🐉'],
+                traitName: 'Ma Pháp Biến Hóa',
+                traitDesc: 'Mỗi đòn đánh có 30% kích hoạt thêm (+6 HP, hoặc +5 ST phép, hoặc +8 khiên).',
+                skills: [
+                    { name: 'Đũa Phép Biến Cá', icon: '🪄', type: 'atk', min: 12, max: 16, energy: 1, desc: '12-16 ST • 30% Ma pháp • +1🔮' },
+                    { name: 'Lời Nguyền Cổ Ngữ', icon: '📜', type: 'tech', min: 10, max: 13, energy: 1, fx: 'weaken', desc: '10-13 ST • Yếu địch • +1🔮' },
+                    { name: 'Kết Giới Cổ Đại', icon: '🔮', type: 'def', heal: 9, shield: 12, energy: 1, desc: '+9 HP • +12 Giáp • +1🔮' },
+                    { name: 'Triệu Hồi Rồng Mèo', icon: '🐉', type: 'ult', min: 34, max: 40, cost: 4, desc: '34-40 ST CỔ ĐẠI • Cần 4/4🔮' }
+                ]
+            }
+        ];
+
+        // Bảng khắc chế ngầm ẩn theo quy luật tự nhiên (+15% khi khắc, -10% khi bị khắc)
+        const COUNTERS = {
+            fire:      ['ice', 'plant', 'metal'],
+            water:     ['fire', 'earth'],
+            plant:     ['water', 'earth'],
+            earth:     ['lightning', 'fire', 'metal'],
+            lightning: ['water', 'metal', 'cyber'],
+            wind:      ['plant', 'earth'],
+            ice:       ['wind', 'plant', 'water'],
+            metal:     ['ice', 'plant'],
+            cyber:     ['metal', 'wind'],
+            magic:     ['cyber', 'earth'],
+            light:     ['dark'],
+            dark:      ['light']
+        };
+
+        function getElement(id) {
+            return ELEMENTS.find(e => e.id === id) || ELEMENTS[0];
+        }
+
+        function getCounterInfo(atkElId, defElId) {
+            const strong = (COUNTERS[atkElId] || []).includes(defElId);
+            const weak = (COUNTERS[defElId] || []).includes(atkElId);
+            // Ánh Sáng & Bóng Tối tương khắc lẫn nhau: cả hai đánh nhau đều +15%!
+            if (strong && weak) {
+                return { mult: 1.15, label: '✨🌑 Tương khắc! +15%', color: '#9333ea' };
+            }
+            if (strong) {
+                const a = getElement(atkElId), d = getElement(defElId);
+                return { mult: 1.15, label: `${a.icon} ${a.sys} khắc ${d.sys}! +15%`, color: '#16a34a' };
+            }
+            if (weak) {
+                return { mult: 0.90, label: '🛡️ Bị khắc nhẹ -10%', color: '#64748b' };
+            }
+            return { mult: 1.0, label: '', color: '' };
+        }
+
+        const PET_QUOTES = [
+            'Đồ ăn sắp ra chưa ba ơi? 🍜',
+            'Đừng có chọc bụng tui! 😸',
+            'Tui là mèo trắng, không phải cục bông! ☁️',
+            'Hôm nay tui nhường đó nha! 😎',
+            'Meo~! Toán cộng trừ lớp 2 dễ ợt! 🧮',
+            'Meo meo! Cho tui ăn cá hồi! 🐟'
+        ];
+
+        /* =====================================================================
+           3. VẼ 12 CHÚ MÈO TRẮNG SVG VỚI PHỤ KIỆN & BIỂU CẢM LINH HOẠT
+           ===================================================================== */
+        function getAccessorySVG(elId) {
+            switch (elId) {
+                case 'lightning':
+                    return `<polygon points="44,34 36,12 50,24" fill="#facc15" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                            <polygon points="76,34 84,12 70,24" fill="#facc15" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                            <polygon points="60,16 53,33 61,33 57,45 69,28 61,28" fill="#facc15" stroke="#b45309" stroke-width="1.6"/>`;
+                case 'wind':
+                    return `<path d="M29 85 Q60 97 91 85 L94 95 Q60 107 26 95 Z" fill="#14b8a6" stroke="#0f766e" stroke-width="2"/>
+                            <path d="M84 90 Q106 85 113 97 Q100 106 86 98 Z" fill="#5eead4" stroke="#0f766e" stroke-width="2"/>`;
+                case 'ice':
+                    return `<polygon points="60,10 49,35 71,35" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
+                            <polygon points="46,21 38,37 54,37" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+                            <polygon points="74,21 66,37 82,37" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>`;
+                case 'fire':
+                    return `<path d="M33 36 Q47 10 60 27 Q73 8 87 36 Q72 28 60 36 Q48 28 33 36 Z" fill="#f97316" stroke="#dc2626" stroke-width="2"/>
+                            <path d="M47 34 Q60 17 73 34 Z" fill="#fde047"/>`;
+                case 'earth':
+                    return `<path d="M25 46 Q60 16 95 46 Z" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+                            <circle cx="47" cy="34" r="4" fill="#d97706"/><circle cx="71" cy="35" r="5" fill="#d97706"/>`;
+                case 'water':
+                    return `<path d="M36 37 Q44 20 52 33 Q60 14 68 33 Q76 20 84 37 Z" fill="#38bdf8" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="60" cy="24" r="3" fill="#e0f2fe"/>`;
+                case 'light':
+                    return `<ellipse cx="60" cy="16" rx="24" ry="6.5" fill="none" stroke="#facc15" stroke-width="4.5"/>
+                            <ellipse cx="60" cy="16" rx="24" ry="6.5" fill="none" stroke="#fef9c3" stroke-width="1.6"/>`;
+                case 'dark':
+                    return `<path d="M26 56 Q44 48 60 56 Q76 48 94 56 L90 70 Q76 74 60 66 Q44 74 30 70 Z" fill="#3b0764" stroke="#a855f7" stroke-width="1.8" opacity="0.88"/>
+                            <circle cx="44" cy="62" r="4.5" fill="#e9d5ff"/><circle cx="76" cy="62" r="4.5" fill="#e9d5ff"/>`;
+                case 'plant':
+                    return `<path d="M60 32 L60 15" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+                            <ellipse cx="49" cy="18" rx="11" ry="5.5" transform="rotate(-25 49 18)" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+                            <ellipse cx="71" cy="18" rx="11" ry="5.5" transform="rotate(25 71 18)" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>`;
+                case 'metal':
+                    return `<path d="M26 44 Q60 18 94 44 L92 50 Q60 36 28 50 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.2"/>
+                            <rect x="55" y="20" width="10" height="22" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>`;
+                case 'cyber':
+                    return `<line x1="60" y1="30" x2="60" y2="12" stroke="#06b6d4" stroke-width="3"/>
+                            <circle cx="60" cy="10" r="4.5" fill="#e879f9" stroke="#06b6d4" stroke-width="2"/>
+                            <rect x="28" y="54" width="64" height="17" rx="6" fill="rgba(6,182,212,0.62)" stroke="#22d3ee" stroke-width="2.2"/>`;
+                case 'magic':
+                    return `<polygon points="60,3 31,37 89,37" fill="#7e22ce" stroke="#4c1d95" stroke-width="2"/>
+                            <ellipse cx="60" cy="37" rx="35" ry="7" fill="#9333ea" stroke="#4c1d95" stroke-width="2"/>
+                            <text x="53" y="28" font-size="13">⭐</text>`;
+                default: return '';
+            }
+        }
+
+        function getCatSVG(elId, expr = 'normal', opts = {}) {
+            const el = getElement(elId);
+            const hasShield = (opts.shield || 0) > 0;
+            const hasSunglasses = expr === 'cool' || !!opts.sunglasses;
+            const isGenius = expr === 'genius' || !!opts.genius;
+            const isCrown = expr === 'win';
+            const isCry = expr === 'lose';
+
+            if (expr === 'bun') {
+                return `<svg viewBox="0 0 120 120" style="width:100%;height:100%;">
+                    <ellipse cx="60" cy="70" rx="46" ry="36" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>
+                    <path d="M44 42 Q60 31 76 42 M51 47 Q60 39 69 47" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="46" cy="72" r="4" fill="#1e293b"/><circle cx="74" cy="72" r="4" fill="#1e293b"/>
+                    <path d="M55 78 Q60 83 65 78" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`;
+            }
+
+            const furFill = expr === 'alien' ? '#bbf7d0' : '#ffffff';
+            const strokeCol = expr === 'alien' ? '#16a34a' : '#cbd5e1';
+
+            let eyes = '';
+            if (expr === 'shock' || expr === 'alien') {
+                eyes = `<circle cx="44" cy="62" r="7.5" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="44" cy="62" r="2.5" fill="#1e293b"/>
+                        <circle cx="76" cy="62" r="7.5" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><circle cx="76" cy="62" r="2.5" fill="#1e293b"/>`;
+            } else if (expr === 'dizzy') {
+                eyes = `<g fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round">
+                            <path d="M44 62 m-6 0 a6 6 0 1 0 12 0 a4 4 0 1 0 -8 0"/>
+                            <path d="M76 62 m-6 0 a6 6 0 1 0 12 0 a4 4 0 1 0 -8 0"/>
+                        </g>`;
+            } else if (isCry) {
+                eyes = `<g stroke="#1e293b" stroke-width="2.8" fill="none" stroke-linecap="round">
+                            <path d="M38 64 Q44 59 50 64"/><path d="M70 64 Q76 59 82 64"/>
+                        </g>
+                        <path d="M40 66 L38 82 M46 66 L48 82 M74 66 L72 82 M80 66 L82 82" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>`;
+            } else if (expr === 'happy' || isCrown) {
+                eyes = `<g stroke="#1e293b" stroke-width="3.2" fill="none" stroke-linecap="round">
+                            <path d="M38 64 Q44 55 50 64"/><path d="M70 64 Q76 55 82 64"/>
+                        </g>`;
+            } else if (isGenius) {
+                eyes = `<circle cx="44" cy="63" r="6.5" fill="#1e293b"/>
+                        <polygon points="44,57 45.5,61 49.5,62.5 45.5,64 44,68 42.5,64 38.5,62.5 42.5,61" fill="#fde047"/>
+                        <circle cx="76" cy="63" r="6.5" fill="#1e293b"/>
+                        <polygon points="76,57 77.5,61 81.5,62.5 77.5,64 76,68 74.5,64 70.5,62.5 74.5,61" fill="#fde047"/>`;
+            } else {
+                eyes = `<circle cx="44" cy="63" r="5.5" fill="#1e293b"/><circle cx="46" cy="60.5" r="2" fill="#fff"/>
+                        <circle cx="76" cy="63" r="5.5" fill="#1e293b"/><circle cx="78" cy="60.5" r="2" fill="#fff"/>`;
+            }
+
+            const glassesSVG = hasSunglasses ? `
+                <g>
+                    <rect x="30" y="55" width="26" height="15" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+                    <rect x="64" y="55" width="26" height="15" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="56" y1="61" x2="64" y2="61" stroke="#fbbf24" stroke-width="2.5"/>
+                </g>` : '';
+
+            const crownSVG = isCrown ? `
+                <polygon points="42,26 48,12 60,20 72,12 78,26" fill="#facc15" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>` : '';
+
+            let mouth = '';
+            if (expr === 'shock' || expr === 'alien') {
+                mouth = `<ellipse cx="60" cy="76" rx="5.5" ry="6.5" fill="#f43f5e" stroke="#1e293b" stroke-width="2"/>`;
+            } else if (isCry) {
+                mouth = `<path d="M52 78 Q60 72 68 78" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>`;
+            } else if (expr === 'attack') {
+                mouth = `<path d="M52 72 Q60 76 68 72" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                         <path d="M56 74 Q60 85 64 74 Z" fill="#fb7185" stroke="#1e293b" stroke-width="1.8"/>`;
+            } else {
+                mouth = `<path d="M53 72 Q56.5 76 60 72 Q63.5 76 67 72" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>`;
+            }
+
+            const aura = `<circle cx="60" cy="64" r="50" fill="${el.secondary}" opacity="0.18"/>`;
+            const geniusHalo = isGenius ? `<circle cx="60" cy="62" r="55" fill="rgba(250,204,21,0.16)" stroke="#eab308" stroke-width="3" stroke-dasharray="6 4"/>` : '';
+            const shieldSVG = hasShield ? `<circle cx="60" cy="64" r="52" fill="none" stroke="${el.color}" stroke-width="3.5" stroke-dasharray="8 5"/>` : '';
+            const bodyRx = expr === 'fluffy' ? 44 : 33;
+            const bodyRy = expr === 'fluffy' ? 32 : 23;
+
+            return `
+            <svg viewBox="0 0 120 120" style="width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.12));">
+                ${aura}${geniusHalo}${shieldSVG}
+                <path d="M26 98 Q8 88 14 70" fill="none" stroke="${furFill}" stroke-width="11" stroke-linecap="round"/>
+                <path d="M26 98 Q8 88 14 70" fill="none" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="60" cy="90" rx="${bodyRx}" ry="${bodyRy}" fill="${furFill}" stroke="${strokeCol}" stroke-width="2.5"/>
+                <ellipse cx="43" cy="109" rx="9" ry="6" fill="${furFill}" stroke="${strokeCol}" stroke-width="2"/>
+                <ellipse cx="77" cy="109" rx="9" ry="6" fill="${furFill}" stroke="${strokeCol}" stroke-width="2"/>
+                <polygon points="28,48 24,18 50,34" fill="${furFill}" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="31,43 29,25 45,35" fill="#fbcfe8"/>
+                <polygon points="92,48 96,18 70,34" fill="${furFill}" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="89,43 91,25 75,35" fill="#fbcfe8"/>
+                <ellipse cx="60" cy="61" rx="38" ry="33" fill="${furFill}" stroke="${strokeCol}" stroke-width="2.5"/>
+                <ellipse cx="34" cy="70" rx="6" ry="3.5" fill="#fda4af" opacity="0.65"/>
+                <ellipse cx="86" cy="70" rx="6" ry="3.5" fill="#fda4af" opacity="0.65"/>
+                <g stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round">
+                    <line x1="16" y1="64" x2="29" y2="66"/><line x1="15" y1="71" x2="29" y2="71"/>
+                    <line x1="104" y1="64" x2="91" y2="66"/><line x1="105" y1="71" x2="91" y2="71"/>
+                </g>
+                <polygon points="57,67 63,67 60,71" fill="#fb7185"/>
+                ${eyes}${getAccessorySVG(elId)}${glassesSVG}${crownSVG}${mouth}
+            </svg>`;
+        }
+
+        /* =====================================================================
+           4. TRẠNG THÁI CHUNG, CHỌN ĐỘI & GIẢI ĐẤU 8 MÈO
+           ===================================================================== */
+        let gameMode = '2p';       // '2p' | 'ai'
+        let playFormat = 'single'; // 'single' | 'tourney'
+        let pickingSide = 1;
+        let singlePick = { 1: 'lightning', 2: 'wind' };
+        let tourneyTeams = {
+            1: ['lightning', 'fire', 'earth', 'light'],
+            2: ['wind', 'water', 'ice', 'dark']
+        };
+        let inspectedElId = 'lightning';
+
+        // Giải đấu: 7 trận (0..3: Tứ kết, 4..5: Bán kết, 6: Chung kết)
+        let tourneyMatches = [];
+        let activeMatchIdx = 0;
+
+        let scores = { 1: 0, 2: 0 };
+        let currentTurn = 1;
+        let turnCount = 1;
+        let lastMathTurn = -2;
+        let isBusy = false;
+        let isGameOver = false;
+        let secretAvailable = false;
+        let furTimer = null;
+        let players = { 1: null, 2: null };
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        function addEnergy(p, amount) {
+            p.energy = Math.min(p.maxEnergy, p.energy + amount);
+        }
+        function healPlayer(p, baseAmount) {
+            let amt = baseAmount;
+            if (p.elId === 'water') amt = Math.round(amt * 1.2); // Thủy Miêu +20% hồi máu
+            const actual = Math.min(p.maxHp - p.hp, amt);
+            p.hp += actual;
+            return actual;
+        }
+
+        function makePlayer(side, elId, ownerTag = null) {
+            const el = getElement(elId);
+            const owner = ownerTag || side;
+            const roleLabel = owner === 1 ? 'P1' : (gameMode === 'ai' ? 'CPU' : 'P2');
+            return {
+                side, owner, elId, el,
+                name: `${roleLabel} ${el.name}`,
+                hp: el.maxHp, maxHp: el.maxHp,
+                energy: 0, maxEnergy: 4,
+                shield: 0,
+                doubleDmg: false,
+                lifesteal50: false, // Lông Hút Máu
+                atkDebuff: 0,       // 0.15 (tê/lạnh) hoặc 0.20 (chói mắt) hoặc 0.30 (hắt xì)
+                burnTurns: 0,       // Hỏa Miêu thiêu đốt 5 HP/lượt
+                dodge: false,       // Lông Đẹp Trai né 100%
+                thornsFlat: 0,      // Lông Gai Nhím phản 12 ST
+                tinyTurns: 0,
+                geniusTurns: 0,
+                sunglasses: false
+            };
+        }
+
+        /* =====================================================================
+           5. MÀN HÌNH CHỌN MÈO (HỖ TRỢ 1v1 VÀ GIẢI ĐẤU 4v4)
+           ===================================================================== */
+        function selectMode(mode) {
+            gameMode = mode;
+            document.getElementById('mode-2p-btn').className = `game-btn mode-pill ${mode === '2p' ? 'active' : 'inactive'}`;
+            document.getElementById('mode-ai-btn').className = `game-btn mode-pill ${mode === 'ai' ? 'active' : 'inactive'}`;
+            document.getElementById('role-lbl-p2').textContent = mode === 'ai' ? '🔴 P2 (CPU)' : '🔴 P2 (CON)';
+            playMeow(mode === '2p' ? 1.0 : 1.25);
+            renderMenu();
+        }
+
+        function selectFormat(fmt) {
+            playFormat = fmt;
+            document.getElementById('fmt-single-btn').className = `game-btn format-btn ${fmt === 'single' ? 'active' : 'inactive'}`;
+            document.getElementById('fmt-tourney-btn').className = `game-btn format-btn ${fmt === 'tourney' ? 'active' : 'inactive'}`;
+            playSparkle();
+            renderMenu();
+        }
+
+        function setPickingSide(side) {
+            pickingSide = side;
+            renderMenu();
+        }
+
+        function pickCharacter(elId) {
+            inspectedElId = elId;
+            playMeow(pickingSide === 1 ? 0.95 : 1.25);
+            if (playFormat === 'single') {
+                singlePick[pickingSide] = elId;
+                if (pickingSide === 1) pickingSide = 2;
+            } else {
+                const team = tourneyTeams[pickingSide];
+                const idx = team.indexOf(elId);
+                if (idx >= 0) {
+                    team.splice(idx, 1); // Bấm lại để bỏ chọn
+                } else if (team.length < 4) {
+                    team.push(elId);
+                    if (team.length === 4 && pickingSide === 1 && tourneyTeams[2].length < 4) {
+                        pickingSide = 2;
+                    }
+                }
+            }
+            renderMenu();
+        }
+
+        function randomizeSide(side) {
+            playSparkle();
+            if (playFormat === 'single') {
+                singlePick[side] = ELEMENTS[randInt(0, ELEMENTS.length - 1)].id;
+                inspectedElId = singlePick[side];
+            } else {
+                const shuffled = [...ELEMENTS].sort(() => Math.random() - 0.5);
+                tourneyTeams[side] = shuffled.slice(0, 4).map(e => e.id);
+                inspectedElId = tourneyTeams[side][0];
+            }
+            renderMenu();
+        }
+
+        function renderMenu() {
+            document.getElementById('slot-p1').className = `preview-slot ${pickingSide === 1 ? 'selecting-p1' : ''}`;
+            document.getElementById('slot-p2').className = `preview-slot ${pickingSide === 2 ? 'selecting-p2' : ''}`;
+
+            const randLbl = playFormat === 'single' ? '🎲 Ngẫu Nhiên' : '🎲 Chọn Nhanh 4 Mèo';
+            document.getElementById('rand-btn-p1').textContent = randLbl;
+            document.getElementById('rand-btn-p2').textContent = randLbl;
+
+            [1, 2].forEach(side => {
+                const row = document.getElementById(`team-row-p${side}`);
+                row.innerHTML = '';
+                const list = playFormat === 'single' ? [singlePick[side]] : tourneyTeams[side];
+                const target = playFormat === 'single' ? 1 : 4;
+                document.getElementById(`count-p${side}`).textContent = `${list.length}/${target}`;
+
+                for (let i = 0; i < target; i++) {
+                    const chip = document.createElement('div');
+                    if (list[i]) {
+                        chip.className = 'mini-cat-chip';
+                        chip.style.borderColor = getElement(list[i]).color;
+                        chip.innerHTML = getCatSVG(list[i], 'happy');
+                    } else {
+                        chip.className = 'mini-cat-chip empty';
+                        chip.textContent = '?';
+                    }
+                    row.appendChild(chip);
+                }
+            });
+
+            // Hiển thị Thế Mạnh Riêng của mèo đang xem
+            const infoEl = getElement(inspectedElId);
+            document.getElementById('passive-info-bar').innerHTML =
+                `<span>${infoEl.icon} <strong style="color:${infoEl.color};">${infoEl.name} (${infoEl.sys})</strong> — <em>${infoEl.traitName}:</em> ${infoEl.traitDesc}</span>`;
+
+            // Lưới 12 mèo
+            const grid = document.getElementById('roster-grid');
+            grid.innerHTML = '';
+            const p1List = playFormat === 'single' ? [singlePick[1]] : tourneyTeams[1];
+            const p2List = playFormat === 'single' ? [singlePick[2]] : tourneyTeams[2];
+
+            ELEMENTS.forEach(el => {
+                const isP1 = p1List.includes(el.id);
+                const isP2 = p2List.includes(el.id);
+                const item = document.createElement('div');
+                item.className = `roster-item ${isP1 && isP2 ? 'picked-both' : isP1 ? 'picked-p1' : isP2 ? 'picked-p2' : ''}`;
+                item.onclick = () => pickCharacter(el.id);
+                item.innerHTML = `
+                    <div class="roster-badges">
+                        ${isP1 ? '<span class="r-badge p1">P1</span>' : ''}
+                        ${isP2 ? '<span class="r-badge p2">P2</span>' : ''}
+                    </div>
+                    <div class="roster-svg">${getCatSVG(el.id, 'normal')}</div>
+                    <div class="roster-name" style="color:${el.color};">${el.icon} ${el.name}</div>
+                    <div class="roster-trait-short">${el.traitName}</div>`;
+                grid.appendChild(item);
+            });
+
+            const startBtn = document.getElementById('start-main-btn');
+            if (playFormat === 'tourney') {
+                const ready = tourneyTeams[1].length === 4 && tourneyTeams[2].length === 4;
+                startBtn.disabled = !ready;
+                startBtn.textContent = ready ? 'KHỞI TRANH GIẢI ĐẤU 8 MÈO! 🏆' : 'Chọn đủ 4 Mèo cho mỗi bên để bắt đầu!';
+            } else {
+                startBtn.disabled = false;
+                startBtn.textContent = 'BẮT ĐẦU ĐẠI CHIẾN 1 vs 1! ⚔️';
+            }
+        }
+
+        function startFromMenu() {
+            initAudio();
+            document.getElementById('menu-screen').classList.add('hidden');
+            if (playFormat === 'single') {
+                document.getElementById('battle-screen').classList.remove('hidden');
+                startBattle(singlePick[1], 1, singlePick[2], 2);
+            } else {
+                initTournament();
+            }
+        }
+
+        /* =====================================================================
+           6. HỆ THỐNG GIẢI ĐẤU LOẠI TRỰC TIẾP (4 vs 4 -> 8 ĐẤU THỦ)
+           ===================================================================== */
+        function initTournament() {
+            tourneyMatches = [
+                // 4 Trận Tứ Kết (0..3)
+                { id: 0, round: 'Tứ Kết 1', p1: { elId: tourneyTeams[1][0], owner: 1 }, p2: { elId: tourneyTeams[2][0], owner: 2 }, winner: null },
+                { id: 1, round: 'Tứ Kết 2', p1: { elId: tourneyTeams[1][1], owner: 1 }, p2: { elId: tourneyTeams[2][1], owner: 2 }, winner: null },
+                { id: 2, round: 'Tứ Kết 3', p1: { elId: tourneyTeams[1][2], owner: 1 }, p2: { elId: tourneyTeams[2][2], owner: 2 }, winner: null },
+                { id: 3, round: 'Tứ Kết 4', p1: { elId: tourneyTeams[1][3], owner: 1 }, p2: { elId: tourneyTeams[2][3], owner: 2 }, winner: null },
+                // 2 Trận Bán Kết (4..5)
+                { id: 4, round: 'Bán Kết 1', p1: null, p2: null, winner: null },
+                { id: 5, round: 'Bán Kết 2', p1: null, p2: null, winner: null },
+                // Chung Kết (6)
+                { id: 6, round: 'Chung Kết', p1: null, p2: null, winner: null }
+            ];
+            activeMatchIdx = 0;
+            showBracketScreen();
+        }
+
+        function renderBracketSlot(fighter, isWinner, isLoser) {
+            if (!fighter) return `<div class="b-slot" style="color:#94a3b8;">❓ Chờ kết quả...</div>`;
+            const el = getElement(fighter.elId);
+            const oClass = fighter.owner === 1 ? 'p1' : 'p2';
+            const oText = fighter.owner === 1 ? 'P1' : (gameMode === 'ai' ? 'CPU' : 'P2');
+            return `<div class="b-slot ${isWinner ? 'winner' : isLoser ? 'loser' : ''}">
+                <span class="owner-dot ${oClass}">${oText}</span>
+                <span>${el.icon} ${el.name}</span>
+                ${isWinner ? '<span style="margin-left:auto;">✅</span>' : ''}
+            </div>`;
+        }
+
+        function renderBracketMatch(m) {
+            const isCur = (m.id === activeMatchIdx && !m.winner);
+            const w1 = m.winner && m.winner === m.p1;
+            const w2 = m.winner && m.winner === m.p2;
+            return `<div class="b-match ${isCur ? 'current' : m.winner ? 'done' : ''}">
+                <div class="b-match-tag"><span>${m.round}</span>${isCur ? '<span style="color:#d97706;">▶ SẮP ĐẤU</span>' : ''}</div>
+                ${renderBracketSlot(m.p1, w1, w2)}
+                ${renderBracketSlot(m.p2, w2, w1)}
+            </div>`;
+        }
+
+        function showBracketScreen() {
+            document.getElementById('battle-screen').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('bracket-screen').classList.remove('hidden');
+
+            document.getElementById('col-qf').innerHTML = tourneyMatches.slice(0, 4).map(renderBracketMatch).join('');
+            document.getElementById('col-sf').innerHTML = tourneyMatches.slice(4, 6).map(renderBracketMatch).join('');
+            document.getElementById('col-fn').innerHTML = renderBracketMatch(tourneyMatches[6]);
+
+            const cur = tourneyMatches[activeMatchIdx];
+            const btn = document.getElementById('next-match-btn');
+            if (cur && !cur.winner) {
+                btn.textContent = `TIẾP TỤC: ${cur.round.toUpperCase()} ⚔️`;
+            }
+        }
+
+        function launchNextTournamentMatch() {
+            const m = tourneyMatches[activeMatchIdx];
+            if (!m || !m.p1 || !m.p2) return;
+            document.getElementById('bracket-screen').classList.add('hidden');
+            document.getElementById('battle-screen').classList.remove('hidden');
+            startBattle(m.p1.elId, m.p1.owner, m.p2.elId, m.p2.owner, m.round);
+        }
+
+        function advanceTournament(winSide) {
+            const m = tourneyMatches[activeMatchIdx];
+            const winnerObj = winSide === 1 ? m.p1 : m.p2;
+            m.winner = winnerObj;
+
+            if (activeMatchIdx === 0) tourneyMatches[4].p1 = winnerObj;
+            else if (activeMatchIdx === 1) tourneyMatches[4].p2 = winnerObj;
+            else if (activeMatchIdx === 2) tourneyMatches[5].p1 = winnerObj;
+            else if (activeMatchIdx === 3) tourneyMatches[5].p2 = winnerObj;
+            else if (activeMatchIdx === 4) tourneyMatches[6].p1 = winnerObj;
+            else if (activeMatchIdx === 5) tourneyMatches[6].p2 = winnerObj;
+
+            if (activeMatchIdx < 6) {
+                activeMatchIdx++;
+            }
+        }
+
+        /* =====================================================================
+           7. KHỞI TẠO & ĐIỀU KHIỂN TRẬN ĐẤU
+           ===================================================================== */
+        function goToMenu() {
+            clearFurDrop();
+            stopConfetti();
+            document.getElementById('math-modal').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('battle-screen').classList.add('hidden');
+            document.getElementById('bracket-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            renderMenu();
+        }
+
+        function exitBattle() {
+            if (playFormat === 'tourney') {
+                clearFurDrop(); stopConfetti();
+                showBracketScreen();
+            } else {
+                goToMenu();
+            }
+        }
+
+        function restartSingleMatch() {
+            if (playFormat === 'tourney') {
+                const m = tourneyMatches[activeMatchIdx];
+                startBattle(m.p1.elId, m.p1.owner, m.p2.elId, m.p2.owner, m.round);
+            } else {
+                startBattle(singlePick[1], 1, singlePick[2], 2);
+            }
+        }
+
+        function startBattle(el1, owner1, el2, owner2, roundLabel = '') {
+            clearFurDrop();
+            stopConfetti();
+            document.getElementById('math-modal').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+
+            isGameOver = false;
+            isBusy = false;
+            turnCount = 1;
+            lastMathTurn = -2;
+            secretAvailable = false;
+
+            players[1] = makePlayer(1, el1, owner1);
+            players[2] = makePlayer(2, el2, owner2);
+            currentTurn = 1;
+
+            document.getElementById('exit-battle-btn').textContent = playFormat === 'tourney' ? '🏆 Sơ Đồ' : '🔄 Đổi Mèo';
+            if (playFormat === 'tourney') {
+                document.getElementById('scoreboard-box').innerHTML = `<span style="color:#b45309;">🏆 ${roundLabel.toUpperCase()}</span>`;
+            } else {
+                document.getElementById('scoreboard-box').innerHTML = `
+                    <span style="color:#2563eb;">${players[1].el.icon} P1</span>
+                    <span class="score-pill" style="background:#2563eb;">${scores[1]}</span>
+                    <span style="color:#94a3b8;">-</span>
+                    <span class="score-pill" style="background:#e11d48;">${scores[2]}</span>
+                    <span style="color:#e11d48;">${players[2].el.icon} ${gameMode === 'ai' ? 'CPU' : 'P2'}</span>`;
+            }
+
+            document.getElementById('label-p1').textContent = `${players[1].el.icon} ${players[1].name}`;
+            document.getElementById('label-p1').style.color = players[1].el.color;
+            document.getElementById('label-p2').textContent = `${players[2].el.icon} ${players[2].name}`;
+            document.getElementById('label-p2').style.color = players[2].el.color;
+            document.getElementById('card-p1').style.borderColor = players[1].owner === 1 ? '#2563eb' : '#e11d48';
+            document.getElementById('card-p2').style.borderColor = players[2].owner === 1 ? '#2563eb' : '#e11d48';
+
+            renderCat(1); renderCat(2);
+            updateUI();
+            setCommentary(`⚔️ ${players[1].name} đối đầu ${players[2].name}! Chạm vào mèo để nghe Meo~! nhé!`);
+            playMeow(1.05);
+        }
+
+        function getDefaultExpr(id) {
+            const p = players[id];
+            if (p.hp <= 0) return 'lose';
+            if (p.geniusTurns > 0) return 'genius';
+            if (p.sunglasses || p.dodge) return 'cool';
+            return 'normal';
+        }
+
+        function renderCat(id, customExpr = null) {
+            const wrap = document.getElementById(`cat-wrap-p${id}`);
+            if (!wrap || !players[id]) return;
+            const p = players[id];
+            const expr = customExpr || getDefaultExpr(id);
+            wrap.classList.toggle('cat-tiny', p.tinyTurns > 0);
+            wrap.innerHTML = getCatSVG(p.elId, expr, {
+                shield: p.shield,
+                sunglasses: p.sunglasses || p.dodge,
+                genius: p.geniusTurns > 0
+            });
+        }
+
+        function petCat(id) {
+            const p = players[id];
+            playMeow(p.tinyTurns > 0 ? 1.75 : (id === 1 ? 0.94 : 1.25));
+            const wrap = document.getElementById(`cat-wrap-p${id}`);
+            wrap.classList.remove('cat-squish');
+            void wrap.offsetWidth;
+            wrap.classList.add('cat-squish');
+
+            const card = document.getElementById(`card-p${id}`);
+            const old = card.querySelector('.speech-bubble');
+            if (old) old.remove();
+            const b = document.createElement('div');
+            b.className = 'speech-bubble';
+            b.textContent = p.tinyTurns > 0 ? 'Méo~ Tui bị thu nhỏ rồi! 🐱' : PET_QUOTES[randInt(0, PET_QUOTES.length - 1)];
+            card.appendChild(b);
+            setTimeout(() => b.remove(), 1850);
+        }
+
+        function isCurrentTurnAI() {
+            return gameMode === 'ai' && currentTurn === 2;
+        }
+
+        function updateUI() {
+            [1, 2].forEach(id => {
+                const p = players[id];
+                const pct = Math.max(0, (p.hp / p.maxHp) * 100);
+                const bar = document.getElementById(`hp-bar-p${id}`);
+                bar.style.width = `${pct}%`;
+                bar.className = `hp-fill ${pct <= 25 ? 'low' : pct <= 50 ? 'mid' : ''}`;
+                document.getElementById(`hp-text-p${id}`).textContent = `${p.hp} / ${p.maxHp}`;
+
+                const eRow = document.getElementById(`energy-p${id}`);
+                eRow.innerHTML = '';
+                for (let i = 0; i < p.maxEnergy; i++) {
+                    const pip = document.createElement('div');
+                    pip.className = 'energy-pip';
+                    if (i < p.energy) {
+                        pip.style.background = `linear-gradient(90deg, ${p.el.secondary}, ${p.el.color})`;
+                        pip.style.borderColor = p.el.color;
+                    }
+                    eRow.appendChild(pip);
+                }
+                const eTxt = document.getElementById(`energy-txt-p${id}`);
+                eTxt.textContent = `${p.el.icon}${p.energy}/4`;
+                eTxt.style.color = p.el.color;
+
+                const st = document.getElementById(`status-p${id}`);
+                st.innerHTML = '';
+                if (p.geniusTurns > 0) st.innerHTML += `<span class="status-tag" style="background:#fef08a;color:#854d0e;border-color:#eab308;">🧠 CÔNG+THỦ (${p.geniusTurns})</span>`;
+                if (p.shield > 0) st.innerHTML += `<span class="status-tag" style="background:#e0f2fe;color:#0369a1;">🛡️Giáp ${p.shield}</span>`;
+                if (p.doubleDmg) st.innerHTML += `<span class="status-tag" style="background:#fef3c7;color:#b45309;">⚡x2 ST</span>`;
+                if (p.lifesteal50) st.innerHTML += `<span class="status-tag" style="background:#fce7f3;color:#be185d;">🧛Hút 50%</span>`;
+                if (p.dodge) st.innerHTML += `<span class="status-tag" style="background:#1e293b;color:#facc15;">😎Né 100%</span>`;
+                if (p.thornsFlat > 0) st.innerHTML += `<span class="status-tag" style="background:#ffe4e6;color:#be123c;">🦔Phản ${p.thornsFlat}</span>`;
+                if (p.burnTurns > 0) st.innerHTML += `<span class="status-tag" style="background:#ffedd5;color:#c2410c;">🔥Bỏng (${p.burnTurns})</span>`;
+                if (p.atkDebuff > 0) st.innerHTML += `<span class="status-tag" style="background:#f3e8ff;color:#7e22ce;">❄️Giảm công</span>`;
+                if (p.tinyTurns > 0) st.innerHTML += `<span class="status-tag" style="background:#fce7f3;color:#be185d;">🍼Mèo con</span>`;
+
+                document.getElementById(`card-p${id}`).classList.toggle('active-turn', !isGameOver && currentTurn === id);
+            });
+
+            const isAI = isCurrentTurnAI();
+            const secretBtn = document.getElementById('secret-ult-btn');
+            if (secretAvailable && !isGameOver && !isAI) {
+                secretBtn.classList.remove('hidden');
+                secretBtn.disabled = isBusy;
+            } else {
+                secretBtn.classList.add('hidden');
+            }
+
+            const p = players[currentTurn];
+            const ind = document.getElementById('turn-indicator');
+            ind.textContent = isAI ? `🤖 ${p.name} đang suy nghĩ...` : `${p.el.icon} Lượt của ${p.name}!`;
+            ind.style.color = p.el.color;
+
+            const grid = document.getElementById('skills-grid');
+            grid.innerHTML = '';
+            p.el.skills.forEach((sk, idx) => {
+                const isUlt = sk.type === 'ult';
+                const locked = isUlt && p.energy < p.maxEnergy;
+                const ready = isUlt && p.energy >= p.maxEnergy;
+                const btn = document.createElement('button');
+                btn.className = `game-btn skill-btn ${ready ? 'ult-ready' : ''}`;
+                if (idx === 0) btn.style.background = p.el.color;
+                else if (idx === 1) btn.style.background = `linear-gradient(135deg, ${p.el.color}, #334155)`;
+                else if (idx === 2) btn.style.background = '#0284c7';
+                else btn.style.background = `linear-gradient(90deg, ${p.el.color}, ${p.el.secondary})`;
+
+                btn.disabled = isBusy || isGameOver || isAI || locked;
+                btn.onclick = () => executeSkill(currentTurn, sk);
+                btn.innerHTML = `
+                    <div class="skill-top">
+                        <span>${sk.icon} ${sk.name}</span>
+                        ${locked ? `<span class="skill-badge">🔒 ${p.energy}/4</span>` : (ready ? `<span class="skill-badge" style="background:#facc15;color:#0f172a;">SẴN SÀNG!</span>` : '')}
+                    </div>
+                    <span class="skill-desc">${sk.desc}</span>`;
+                grid.appendChild(btn);
+            });
+        }
+
+        function setCommentary(txt) {
+            document.getElementById('commentary-text').textContent = txt;
+        }
+
+        function showFloatingText(id, text, color = '#e11d48', isSub = false) {
+            const card = document.getElementById(`card-p${id}`);
+            const el = document.createElement('div');
+            el.className = `floating-text ${isSub ? 'sub' : ''}`;
+            el.style.color = color;
+            el.textContent = text;
+            card.appendChild(el);
+            setTimeout(() => el.remove(), 1250);
+        }
+
+        /* =====================================================================
+           8. 10 LÔNG MAY MẮN HÀI HƯỚC
+           ===================================================================== */
+        function clearFurDrop() {
+            if (furTimer) { clearTimeout(furTimer); furTimer = null; }
+            const old = document.getElementById('lucky-fur-drop');
+            if (old) old.remove();
+        }
+
+        function maybeSpawnLuckyFur(onDone) {
+            if (Math.random() > 0.38 || isGameOver) { onDone(); return; }
+            isBusy = true;
+            updateUI();
+            playSparkle();
+
+            const luckyId = Math.random() < 0.5 ? 1 : 2;
+            const luckyPlayer = players[luckyId];
+
+            const el = document.createElement('div');
+            el.id = 'lucky-fur-drop';
+            el.style.left = luckyId === 1 ? '26%' : '74%';
+            el.innerHTML = `
+                <div class="fur-orb">✨🪶</div>
+                <div class="fur-label">Lông May Mắn cho ${luckyPlayer.name}! (Chạm!)</div>`;
+            document.body.appendChild(el);
+
+            let triggered = false;
+            const activate = () => {
+                if (triggered) return;
+                triggered = true;
+                clearFurDrop();
+                applyLuckyFurEffect(luckyId);
+                setTimeout(() => {
+                    if (!isGameOver) { isBusy = false; updateUI(); onDone(); }
+                }, 950);
+            };
+            el.onclick = activate;
+            furTimer = setTimeout(activate, 2000);
+        }
+
+        function applyLuckyFurEffect(id) {
+            const p = players[id], oppId = id === 1 ? 2 : 1, opp = players[oppId];
+            playSparkle();
+            spawnSparklesVFX(id);
+            const r = randInt(1, 10);
+
+            if (r === 1) {
+                const h = healPlayer(p, 15);
+                renderCat(id, 'fluffy'); showFloatingText(id, `+${h} HP 🐟`, '#10b981');
+                setCommentary(`✨🪶 Lông Béo Ngậy cho ${p.name}: Mèo tròn ủm hồi ngay +${h} HP!`);
+            } else if (r === 2) {
+                p.doubleDmg = true; renderCat(id, 'fluffy'); showFloatingText(id, 'x2 CÔNG! ⚡', '#f59e0b');
+                setCommentary(`✨🪶 Lông Tĩnh Điện cho ${p.name}: Đòn đánh tiếp theo x2 sát thương!`);
+            } else if (r === 3) {
+                opp.hp = Math.max(0, opp.hp - 10);
+                renderCat(oppId, 'dizzy'); showFloatingText(oppId, 'HẮT XÌ -10! 🤧', '#9333ea');
+                setCommentary(`✨🪶 Lông Chọc Cù bay vào mũi ${opp.name}: Hắt xì mạnh mất 10 HP!`);
+            } else if (r === 4) {
+                p.dodge = true; p.sunglasses = true; renderCat(id, 'cool'); showFloatingText(id, 'NÉ 100%! 😎', '#0f172a');
+                setCommentary(`✨🪶 Lông Đẹp Trai cho ${p.name}: Đeo kính râm ngầu lòi, né 100% đòn tới!`);
+            } else if (r === 5) {
+                p.thornsFlat = 12; renderCat(id, 'fluffy'); showFloatingText(id, 'PHẢN 12 ST! 🦔', '#be123c');
+                setCommentary(`✨🪶 Lông Gai Nhím cho ${p.name}: Dựng lông phản ngay 12 sát thương khi bị đánh!`);
+            } else if (r === 6) {
+                const h = healPlayer(p, 20);
+                renderCat(id, 'happy'); showFloatingText(id, `+${h} HP 🥫`, '#10b981');
+                setCommentary(`✨🪶 Lông Hạt Pate cho ${p.name}: Ăn ngon hồi ngay +${h} HP!`);
+            } else if (r === 7) {
+                addEnergy(p, 2); renderCat(id, 'happy'); showFloatingText(id, '+2 NĂNG LƯỢNG! 🔋', '#7c3aed');
+                setCommentary(`✨🪶 Lông Nạp Pin cho ${p.name}: Sạc đầy tốc độ, nhận ngay +2 Năng lượng!`);
+            } else if (r === 8) {
+                p.shield += 15; renderCat(id, 'fluffy'); showFloatingText(id, '+15 KHIÊN! ☁️', '#0284c7');
+                setCommentary(`✨🪶 Lông Bông Gòn cho ${p.name}: Tạo khiên bông chắn ngay 15 sát thương!`);
+            } else if (r === 9) {
+                p.lifesteal50 = true; renderCat(id, 'happy'); showFloatingText(id, 'HÚT 50% HP! 🧛', '#be185d');
+                setCommentary(`✨🪶 Lông Hút Máu cho ${p.name}: Đòn tấn công tới sẽ hút 50% sát thương thành HP!`);
+            } else {
+                const h = healPlayer(p, 10); addEnergy(p, 1);
+                renderCat(id, 'happy'); showFloatingText(id, `+${h} HP & +1 NL ✨`, '#16a34a');
+                setCommentary(`✨🪶 Lông May Mắn Vũ Trụ cho ${p.name}: Hồi +${h} HP & cộng +1 Năng lượng!`);
+            }
+
+            updateUI();
+            if (opp.hp <= 0) {
+                setTimeout(() => handleVictory(id), 700);
+            } else {
+                setTimeout(() => { renderCat(id); renderCat(oppId); }, 850);
+            }
+        }
+
+        /* =====================================================================
+           9. THỬ THÁCH TOÁN LỚP 2 (CHỈ CỘNG & TRỪ — TUYỆT ĐỐI KHÔNG NHÂN CHIA)
+           ===================================================================== */
+        function generateGrade2AddSubMath() {
+            const kind = randInt(1, 3);
+            let q = '', ans = 0;
+
+            if (kind === 1) {
+                // Cộng 2 chữ số phạm vi 100 (có nhớ hoặc không nhớ)
+                const a = randInt(14, 68);
+                const b = randInt(11, 99 - a);
+                q = `${a} + ${b} = ?`;
+                ans = a + b;
+            } else if (kind === 2) {
+                // Trừ 2 chữ số phạm vi 100 (có nhớ hoặc không nhớ)
+                const a = randInt(32, 96);
+                const b = randInt(12, a - 6);
+                q = `${a} - ${b} = ?`;
+                ans = a - b;
+            } else {
+                // Toán đố dễ thương về Mèo và Cá (CHỈ DÙNG CỘNG & TRỪ)
+                if (Math.random() < 0.5) {
+                    const a = randInt(18, 45), b = randInt(7, 15);
+                    q = `Mèo Trắng có ${a} con cá, ăn hết ${b} con. Hỏi còn mấy con cá?`;
+                    ans = a - b;
+                } else {
+                    const a = randInt(15, 38), b = randInt(8, 22);
+                    q = `Mèo Trắng có ${a} con cá, được Ba thưởng thêm ${b} con nữa. Hỏi có tất cả mấy con cá?`;
+                    ans = a + b;
+                }
+            }
+
+            const set = new Set([ans]);
+            while (set.size < 4) {
+                const cand = ans + randInt(-10, 10);
+                if (cand > 0 && cand <= 100 && cand !== ans) set.add(cand);
+            }
+            return { q, ans, opts: Array.from(set).sort(() => Math.random() - 0.5) };
+        }
+
+        function maybeShowMathChallenge(onDone) {
+            if (isGameOver || isCurrentTurnAI() || turnCount < 2 || (turnCount - lastMathTurn) < 2 || Math.random() > 0.30) {
+                onDone(); return;
+            }
+            lastMathTurn = turnCount;
+            isBusy = true;
+            updateUI();
+
+            const p = players[currentTurn];
+            const prob = generateGrade2AddSubMath();
+            const modal = document.getElementById('math-modal');
+            document.getElementById('math-player-sub').textContent = `Lượt của ${p.name}: Giải đúng nhận 🧠 CÔNG+THỦ (2 lượt)!`;
+            document.getElementById('math-question').textContent = prob.q;
+            const fb = document.getElementById('math-feedback');
+            fb.textContent = '';
+
+            const optBox = document.getElementById('math-options');
+            optBox.innerHTML = '';
+            let answered = false;
+
+            prob.opts.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'game-btn math-opt-btn';
+                btn.textContent = val;
+                btn.onclick = () => {
+                    if (answered) return;
+                    answered = true;
+                    if (val === prob.ans) {
+                        btn.classList.add('correct');
+                        playVictory();
+                        p.geniusTurns = 2;
+                        fb.style.color = '#16a34a';
+                        fb.textContent = `🎉 XUẤT SẮC! ${p.name} nhận 🧠 CÔNG+THỦ (+50% Công & -40% ST nhận vào) 2 lượt!`;
+                        renderCat(currentTurn, 'genius');
+                        spawnSparklesVFX(currentTurn, '#facc15');
+                        showFloatingText(currentTurn, '🧠 CÔNG+THỦ (2)!', '#eab308');
+                        setCommentary(`🧮 ${p.name} tính cộng trừ siêu đỉnh! Bật hào quang Mèo Thông Thái!`);
+                    } else {
+                        btn.classList.add('wrong');
+                        playBoing();
+                        fb.style.color = '#ea580c';
+                        fb.textContent = `😸 Gãi đầu nhẹ cái nào! Đáp án là ${prob.ans} nha, tiếp tục chiến thôi!`;
+                    }
+                    updateUI();
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        isBusy = false; updateUI(); onDone();
+                    }, 1450);
+                };
+                optBox.appendChild(btn);
+            });
+            modal.classList.remove('hidden');
+            playSparkle();
+        }
+
+        /* =====================================================================
+           10. LOGIC CHIẾN ĐẤU, THẾ MẠNH RIÊNG & KHẮC CHẾ NGẦM ẨN
+           ===================================================================== */
+        function executeSkill(atkId, skill) {
+            if (isBusy || isGameOver) return;
+            isBusy = true;
+            secretAvailable = false;
+            const atk = players[atkId];
+            const defId = atkId === 1 ? 2 : 1;
+            updateUI();
+
+            // Chiêu 3: Phòng thủ / Hồi máu / Buff
+            if (skill.type === 'def') {
+                const h = healPlayer(atk, skill.heal || 0);
+                atk.shield += (skill.shield || 0);
+                addEnergy(atk, skill.energy || 1);
+
+                let extra = '';
+                // Quang Miêu: Thanh tẩy xóa bỏng/tê
+                if (skill.cleanse || atk.elId === 'light') {
+                    atk.burnTurns = 0; atk.atkDebuff = 0;
+                    extra += ' Xóa hiệu ứng xấu!';
+                }
+                // Cơ Khí Miêu: 20% thêm +1 NL khi dùng chiêu thủ
+                if (atk.elId === 'cyber' && Math.random() < 0.20) {
+                    addEnergy(atk, 1);
+                    extra += ' Quét Phân Tích +1 NL!';
+                }
+
+                renderCat(atkId, 'fluffy');
+                playSparkle();
+                showFloatingText(atkId, `+${h} HP • +${skill.shield}🛡️`, '#10b981');
+                setCommentary(`🛡️ ${atk.name} dùng "${skill.name}", hồi +${h} HP, thêm ${skill.shield} giáp!${extra}`);
+                updateUI();
+                setTimeout(() => { renderCat(atkId); endTurn(); }, 850);
+                return;
+            }
+
+            if (skill.type === 'ult') atk.energy = 0;
+            else {
+                addEnergy(atk, skill.energy || 1);
+                // Lôi Miêu: Tia Chớp Nhanh - 25% nhận thêm +1 NL ở chiêu cơ bản
+                if (atk.elId === 'lightning' && skill.type === 'atk' && Math.random() < 0.25) {
+                    addEnergy(atk, 1);
+                    showFloatingText(atkId, 'Tia Chớp +1⚡!', '#eab308', true);
+                }
+            }
+
+            // 18% sự kiện hài hước xen kẽ cho chiêu thường
+            if (skill.type !== 'ult' && Math.random() < 0.18) {
+                const ev = randInt(1, 3);
+                if (ev === 1) { runLaserEvent(atkId, defId, skill); return; }
+                if (ev === 2) { runFluffyBounceEvent(atkId, defId, skill); return; }
+                runSlipFishEvent(atkId, defId, skill); return;
+            }
+
+            performStandardAttack(atkId, defId, skill, 0, '');
+        }
+
+        function runLaserEvent(atkId, defId, skill) {
+            const dot = document.getElementById('laser-dot');
+            dot.classList.remove('hidden');
+            dot.style.left = '15%'; dot.style.top = '35%';
+            playMeow(1.35); renderCat(atkId, 'shock');
+            setCommentary(`🔴 ĐỐM LASER ĐỎ! ${players[atkId].name} mải đuổi theo đốm đỏ cực hài!`);
+            setTimeout(() => { dot.style.left = '80%'; dot.style.top = '48%'; }, 180);
+            setTimeout(() => { dot.style.left = '50%'; dot.style.top = '28%'; }, 380);
+            setTimeout(() => { dot.classList.add('hidden'); performStandardAttack(atkId, defId, skill, 4, 'Đuổi laser vô tình vả trúng! '); }, 600);
+        }
+
+        function runFluffyBounceEvent(atkId, defId, skill) {
+            playBoing();
+            const wrap = document.getElementById(`cat-wrap-p${atkId}`);
+            renderCat(atkId, 'fluffy'); wrap.classList.remove('cat-idle'); wrap.classList.add('cat-fluffy-bounce');
+            setCommentary(`☁️ XÙ LÔNG KHỔNG LỒ! ${players[atkId].name} phồng to như quả bóng nảy tưng tưng!`);
+            setTimeout(() => { wrap.classList.remove('cat-fluffy-bounce'); wrap.classList.add('cat-idle'); performStandardAttack(atkId, defId, skill, 3, 'Nảy trúng đầu BOING! '); }, 680);
+        }
+
+        function runSlipFishEvent(atkId, defId, skill) {
+            playBonk();
+            const wrap = document.getElementById(`cat-wrap-p${atkId}`);
+            renderCat(atkId, 'dizzy'); wrap.classList.remove('cat-idle'); wrap.classList.add('cat-slip-roll');
+            setCommentary(`🐟 TRƯỢT VỎ CÁ! ${players[atkId].name} lăn tròn một vòng cực lầy!`);
+            setTimeout(() => { wrap.classList.remove('cat-slip-roll'); wrap.classList.add('cat-idle'); performStandardAttack(atkId, defId, skill, 2, 'Lăn tròn tông thẳng! '); }, 680);
+        }
+
+        function computeAndApplyDamage(atkId, defId, rawDmg, isDirect = true, useCounter = true) {
+            const atk = players[atkId], def = players[defId];
+
+            if (def.dodge) {
+                def.dodge = false; def.sunglasses = false;
+                playSparkle();
+                showFloatingText(defId, 'NÉ ĐẸP TRAI! 😎', '#0284c7');
+                return { dodged: true, dmg: 0, counterLabel: '' };
+            }
+
+            let dmg = rawDmg;
+
+            // Khắc chế nhẹ ngầm ẩn (+15% / -10%)
+            let counterInfo = { mult: 1.0, label: '', color: '' };
+            if (useCounter) {
+                counterInfo = getCounterInfo(atk.elId, def.elId);
+                dmg = Math.round(dmg * counterInfo.mult);
+            }
+
+            // Buff & Debuff tấn công
+            if (atk.geniusTurns > 0) dmg = Math.round(dmg * 1.5);
+            if (atk.doubleDmg) { dmg *= 2; atk.doubleDmg = false; }
+            if (atk.atkDebuff > 0) { dmg = Math.round(dmg * (1 - atk.atkDebuff)); atk.atkDebuff = 0; }
+            if (atk.tinyTurns > 0) dmg = Math.round(dmg * 0.5);
+
+            // Phòng thủ: Toán lớp 2 (-40%) & Phong Miêu Lướt Gió (18% né nhẹ -50%)
+            if (def.geniusTurns > 0) dmg = Math.round(dmg * 0.6);
+            if (def.elId === 'wind' && Math.random() < 0.18) {
+                dmg = Math.round(dmg * 0.5);
+                showFloatingText(defId, '🌪️ Lướt Gió -50%!', '#0d9488', true);
+            }
+
+            // Trừ khiên (Ám Miêu xuyên 30% khiên)
+            if (def.shield > 0) {
+                const effectiveShield = atk.elId === 'dark' ? Math.round(def.shield * 0.7) : def.shield;
+                const blocked = Math.min(effectiveShield, dmg);
+                def.shield = Math.max(0, def.shield - blocked);
+                dmg -= blocked;
+            }
+
+            dmg = Math.max(1, dmg);
+            def.hp = Math.max(0, def.hp - dmg);
+
+            // Lông Hút Máu (50%)
+            if (atk.lifesteal50) {
+                atk.lifesteal50 = false;
+                const h = healPlayer(atk, Math.round(dmg * 0.5));
+                if (h > 0) showFloatingText(atkId, `Hút +${h} HP 🧛`, '#be185d', true);
+            }
+
+            // Phản đòn trực tiếp: Kim Miêu (4 ST) + Lông Gai Nhím (12 ST)
+            if (isDirect && def.hp > 0) {
+                let reflectTotal = 0;
+                if (def.elId === 'metal') reflectTotal += 4;
+                if (def.thornsFlat > 0) { reflectTotal += def.thornsFlat; def.thornsFlat = 0; }
+                if (reflectTotal > 0) {
+                    atk.hp = Math.max(1, atk.hp - reflectTotal);
+                    showFloatingText(atkId, `Phản -${reflectTotal} ⚙️`, '#be123c', true);
+                }
+            }
+
+            if (counterInfo.label) {
+                showFloatingText(defId, counterInfo.label, counterInfo.color, true);
+            }
+
+            return { dodged: false, dmg, counterLabel: counterInfo.label };
+        }
+
+        function performStandardAttack(atkId, defId, skill, bonusDmg, prefixMsg) {
+            const atk = players[atkId], def = players[defId];
+            const atkWrap = document.getElementById(`cat-wrap-p${atkId}`);
+            const defWrap = document.getElementById(`cat-wrap-p${defId}`);
+            const isUlt = skill.type === 'ult';
+
+            renderCat(atkId, 'attack');
+            atkWrap.classList.remove('cat-idle');
+            atkWrap.classList.add(atkId === 1 ? 'cat-attack-right' : 'cat-attack-left');
+
+            playElementSound(atk.elId, isUlt);
+            spawnEmojiRain(atk.el.vfxEmoji, isUlt ? 26 : 8, isUlt ? null : defId);
+            spawnSparklesVFX(defId, atk.el.secondary);
+            if (isUlt) triggerScreenShake();
+
+            setTimeout(() => {
+                let raw = randInt(skill.min, skill.max) + bonusDmg;
+                let extra = '';
+
+                // Pháp Miêu: Ma Pháp Biến Hóa (30% kích hoạt thêm hiệu ứng)
+                if (atk.elId === 'magic' && Math.random() < 0.30) {
+                    const mr = randInt(1, 3);
+                    if (mr === 1) { const h = healPlayer(atk, 6); showFloatingText(atkId, `🔮 Ma pháp +${h} HP`, '#9333ea', true); extra += ' Ma pháp hồi +6 HP!'; }
+                    else if (mr === 2) { raw += 5; extra += ' Ma pháp +5 ST!'; }
+                    else { atk.shield += 8; showFloatingText(atkId, '🔮 Khiên +8', '#9333ea', true); extra += ' Ma pháp +8 Khiên!'; }
+                }
+
+                const res = computeAndApplyDamage(atkId, defId, raw, true, true);
+
+                if (res.dodged) {
+                    setCommentary(`😎 ${def.name} đeo kính râm né hoàn toàn đòn "${skill.name}"!`);
+                } else {
+                    playBonk();
+                    renderCat(defId, isUlt ? 'dizzy' : 'shock');
+                    defWrap.classList.add('cat-hit');
+                    showFloatingText(defId, isUlt ? `SIÊU CẤP! -${res.dmg} 💥` : `-${res.dmg}`, isUlt ? '#f59e0b' : '#e11d48');
+
+                    // Nội tại & Hiệu ứng phụ của từng hệ
+                    if (atk.elId === 'lightning' && (skill.fx === 'numb' || Math.random() < 0.25)) {
+                        def.atkDebuff = Math.max(def.atkDebuff, 0.15); extra += ' Địch tê nhẹ (-15% công)!';
+                    }
+                    if (atk.elId === 'fire' && (skill.fx === 'burn' || Math.random() < 0.40)) {
+                        def.burnTurns = 2; extra += ' Gây Bỏng 2 lượt!';
+                    }
+                    if (skill.fx === 'chill') { def.atkDebuff = Math.max(def.atkDebuff, 0.15); extra += ' Địch lạnh (-15% công)!'; }
+                    else if (skill.fx === 'freezeDrain') { def.energy = Math.max(0, def.energy - 1); extra += ' Đóng băng -1 NL địch!'; }
+                    else if (skill.fx === 'weaken') { def.atkDebuff = Math.max(def.atkDebuff, 0.20); extra += ' Địch giảm công!'; }
+                    else if (skill.fx === 'dazzle') { def.atkDebuff = Math.max(def.atkDebuff, 0.20); extra += ' Chói mắt (-20% công)!'; }
+                    else if (skill.fx === 'shieldSmall') { atk.shield += 10; extra += ' +10 Giáp!'; }
+                    else if (skill.fx === 'waterHeal') {
+                        const h = healPlayer(atk, randInt(8, 12));
+                        showFloatingText(atkId, `+${h} HP 💧`, '#10b981'); extra += ` Hồi +${h} HP!`;
+                    } else if (skill.fx === 'waterUltHeal') {
+                        const h = healPlayer(atk, 10);
+                        showFloatingText(atkId, `+${h} HP 💧`, '#10b981'); extra += ` Hồi +${h} HP!`;
+                    } else if (skill.fx === 'lifesteal35') {
+                        const h = healPlayer(atk, Math.max(2, Math.round(res.dmg * 0.35)));
+                        showFloatingText(atkId, `Hút +${h} HP 🌑`, '#9333ea'); extra += ` Hút +${h} HP!`;
+                    } else if (skill.fx === 'vineHeal') {
+                        const h = healPlayer(atk, 6);
+                        def.atkDebuff = Math.max(def.atkDebuff, 0.15);
+                        showFloatingText(atkId, `+${h} HP 🌿`, '#10b981'); extra += ` Trói nhẹ & hồi +${h} HP!`;
+                    } else if (skill.fx === 'drain') {
+                        if (def.energy > 0) { def.energy--; extra += ' Hack mất 1 NL địch!'; }
+                    }
+
+                    setCommentary(`${prefixMsg}${atk.name} tung "${skill.name}" gây ${res.dmg} ST!${extra}`);
+                }
+
+                updateUI();
+                setTimeout(() => {
+                    atkWrap.classList.remove('cat-attack-right', 'cat-attack-left');
+                    atkWrap.classList.add('cat-idle');
+                    defWrap.classList.remove('cat-hit');
+                    renderCat(atkId);
+                    if (def.hp <= 0) handleVictory(atkId);
+                    else { renderCat(defId); endTurn(); }
+                }, 650);
+            }, 260);
+        }
+
+        /* =====================================================================
+           11. 10 TUYỆT CHIÊU BÍ MẬT VŨ TRỤ SIÊU LẦY
+           ===================================================================== */
+        function triggerSecretUltimate() {
+            if (isBusy || isGameOver || !secretAvailable) return;
+            isBusy = true; secretAvailable = false; updateUI();
+            const atkId = currentTurn, defId = atkId === 1 ? 2 : 1;
+            const u = randInt(1, 10);
+
+            if (u === 1) ultDisco(atkId, defId);
+            else if (u === 2) ultSalmonRain(atkId, defId);
+            else if (u === 3) ultBlackHole(atkId, defId);
+            else if (u === 4) ultGiantYarn(atkId, defId);
+            else if (u === 5) ultAlienUFO(atkId, defId);
+            else if (u === 6) ultTimeMachine(atkId, defId);
+            else if (u === 7) ultCartonStorm(atkId, defId);
+            else if (u === 8) ultRainbowSausage(atkId, defId);
+            else if (u === 9) ultKaraoke(atkId, defId);
+            else ultWhiteBun(atkId, defId);
+        }
+
+        function applyCosmicHit(atkId, defId, rawDmg, heal = 0, msg = '') {
+            const atk = players[atkId];
+            const res = rawDmg > 0 ? computeAndApplyDamage(atkId, defId, rawDmg, false, false) : { dodged: false, dmg: 0 };
+            if (heal > 0) {
+                const h = healPlayer(atk, heal);
+                if (h > 0) showFloatingText(atkId, `+${h} HP ✨`, '#10b981');
+            }
+            if (rawDmg > 0 && !res.dodged) showFloatingText(defId, `-${res.dmg} 🌈`, '#a855f7');
+            setCommentary(res.dodged ? `😎 ${players[defId].name} quá ngầu, né luôn Chiêu Vũ Trụ!` : msg.replace('{DMG}', res.dmg));
+            updateUI();
+        }
+
+        function ultDisco(a, d) {
+            playDisco();
+            const bs = document.getElementById('battle-screen'), dc = document.getElementById('disco-overlay');
+            const w1 = document.getElementById('cat-wrap-p1'), w2 = document.getElementById('cat-wrap-p2');
+            dc.classList.add('disco-active'); bs.classList.add('disco-tilt');
+            w1.classList.add('cat-disco'); w2.classList.add('cat-disco');
+            renderCat(1, 'cool'); renderCat(2, 'cool'); spawnEmojiRain(['🪩', '🎵', '🎶', '⭐'], 26);
+            setCommentary(`🪩 SÀN NHẢY DISCO LỘN NGƯỢC! Đèn nhấp nháy, 2 mèo lộn ngược nhảy cực sung!`);
+            setTimeout(() => {
+                dc.classList.remove('disco-active'); bs.classList.remove('disco-tilt');
+                w1.classList.remove('cat-disco'); w2.classList.remove('cat-disco');
+                applyCosmicHit(a, d, 22, 0, `🪩 ${players[d].name} chóng mặt quay cuồng, mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1250);
+        }
+
+        function ultSalmonRain(a, d) {
+            playBoing(); triggerScreenShake(); renderCat(a, 'happy'); renderCat(d, 'shock');
+            spawnEmojiRain(['🐟', '🐠', '🍣'], 30);
+            setCommentary(`🐟 MƯA CÁ HỒI KHỔNG LỒ! ${players[a].name} ăn no nê, ${players[d].name} bị cá đè!`);
+            setTimeout(() => {
+                applyCosmicHit(a, d, 15, 18, `🐟 BOING! ${players[a].name} hồi HP, ${players[d].name} mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1100);
+        }
+
+        function ultBlackHole(a, d) {
+            playUFO();
+            const bs = document.getElementById('battle-screen');
+            const w1 = document.getElementById('cat-wrap-p1'), w2 = document.getElementById('cat-wrap-p2');
+            bs.classList.add('blackhole-warp'); w1.classList.add('cat-zerog'); w2.classList.add('cat-zerog');
+            renderCat(1, 'dizzy'); renderCat(2, 'dizzy');
+            setCommentary(`🌀 LỖ ĐEN KHÔNG TRỌNG LỰC! Hai chú mèo bay lơ lửng xoay tròn!`);
+            setTimeout(() => {
+                bs.classList.remove('blackhole-warp'); w1.classList.remove('cat-zerog'); w2.classList.remove('cat-zerog');
+                playBonk();
+                applyCosmicHit(a, d, 18, 10, `🌀 Lỗ đen hút {DMG} HP của ${players[d].name}!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1400);
+        }
+
+        function ultGiantYarn(a, d) {
+            const yarn = document.getElementById('giant-yarn'), dw = document.getElementById(`cat-wrap-p${d}`);
+            yarn.classList.remove('hidden'); yarn.style.transition = 'none';
+            yarn.style.left = a === 1 ? '-120px' : '110%'; yarn.style.transform = 'rotate(0deg)';
+            void yarn.offsetWidth;
+            yarn.style.transition = 'left 0.9s linear, transform 0.9s linear';
+            yarn.style.left = a === 1 ? '110%' : '-120px'; yarn.style.transform = a === 1 ? 'rotate(720deg)' : 'rotate(-720deg)';
+            setCommentary(`🧶 CUỘN LEN KHỔNG LỒ CÁN BẸP! Cuộn len lăn qua cán dẹt như bánh tráng!`);
+            setTimeout(() => { playBonk(); renderCat(d, 'dizzy'); dw.classList.add('cat-flat'); triggerScreenShake(); }, 420);
+            setTimeout(() => {
+                yarn.classList.add('hidden'); dw.classList.remove('cat-flat');
+                applyCosmicHit(a, d, 24, 0, `🧶 BONK! ${players[d].name} bị cán bẹp dí, mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1150);
+        }
+
+        function ultAlienUFO(a, d) {
+            playUFO();
+            const ufo = document.getElementById('ufo-ship'), dw = document.getElementById(`cat-wrap-p${d}`);
+            ufo.style.left = d === 1 ? '25%' : '75%'; ufo.classList.remove('hidden');
+            dw.classList.add('cat-zerog'); renderCat(d, 'alien');
+            setCommentary(`🛸 ĐĨA BAY UFO BẮT CÓC! Tia xanh nhấc ${players[d].name} lên trời rồi thả cái bụp!!`);
+            setTimeout(() => {
+                playBonk(); triggerScreenShake(); ufo.classList.add('hidden'); dw.classList.remove('cat-zerog');
+                applyCosmicHit(a, d, 25, 0, `🛸 BỤP! UFO thả rơi ${players[d].name} xuống đất, mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1300);
+        }
+
+        function ultTimeMachine(a, d) {
+            playSparkle(); playMeow(1.8); players[d].tinyTurns = 1;
+            renderCat(d, 'shock'); spawnEmojiRain(['⏰', '🍼', '✨'], 22, d);
+            setCommentary(`⏰ CỖ MÁY THỜI GIAN MÈO CON! ${players[d].name} bị thu nhỏ thành mèo con 1 lượt!`);
+            setTimeout(() => {
+                applyCosmicHit(a, d, 10, 0, `🍼 ${players[d].name} hóa mèo con giảm 50% sát thương 1 lượt & mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1050);
+        }
+
+        function ultCartonStorm(a, d) {
+            const box = document.getElementById('carton-box');
+            box.style.left = d === 1 ? '25%' : '75%'; box.style.top = '-120px'; box.classList.remove('hidden');
+            void box.offsetWidth; box.style.top = '34%'; playBoing();
+            setCommentary(`📦 BÃO HỘP CARTON! ${players[d].name} mê hộp quá chui tọt vô chơi!`);
+            setTimeout(() => {
+                playBonk(); players[d].shield = 0; box.classList.add('hidden');
+                applyCosmicHit(a, d, 15, 0, `📦 Mải chơi hộp carton quên phòng thủ! Phá sạch khiên & mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1150);
+        }
+
+        function ultRainbowSausage(a, d) {
+            playDisco(); playSparkle(); renderCat(1, 'happy'); renderCat(2, 'happy');
+            spawnEmojiRain(['🌭', '🌈', '✨', '😂'], 32);
+            setCommentary(`🌭 CƠN LỐC XÚC XÍCH CẦU VỒNG! Xúc xích bay tung tóe ngập trời!`);
+            setTimeout(() => {
+                const dmg = randInt(16, 32);
+                applyCosmicHit(a, d, dmg, 0, `🌈 BÙM! Cơn lốc xúc xích gây ngay {DMG} HP cho ${players[d].name}!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1100);
+        }
+
+        function ultKaraoke(a, d) {
+            playMeow(1.9); playDisco(); triggerScreenShake();
+            renderCat(a, 'attack'); renderCat(d, 'dizzy');
+            spawnEmojiRain(['🎤', '🎵', '💥', '😵'], 28);
+            setCommentary(`🎤 KARAOKE LẠC GIỌNG! ${players[a].name} hát MEOOO vỡ kính đấu trường!`);
+            setTimeout(() => {
+                applyCosmicHit(a, d, 25, 0, `🎤 Sóng âm cực mạnh khiến ${players[d].name} mất {DMG} HP!`);
+                setTimeout(() => finishUlt(a, d), 700);
+            }, 1100);
+        }
+
+        function ultWhiteBun(a, d) {
+            playBoing(); renderCat(a, 'bun');
+            spawnEmojiRain(['🥟', '☁️', '✨'], 22, a);
+            setCommentary(`🥟 PHÉP BIẾN HÌNH BÁNH BAO TRẮNG! ${players[a].name} phồng to như cục bánh bao!`);
+            setTimeout(() => {
+                players[a].shield += 15;
+                applyCosmicHit(a, d, 0, 22, `🥟 ${players[a].name} hồi HP & nhận +15 Giáp siêu mềm!`);
+                setTimeout(() => finishUlt(a, d), 750);
+            }, 1150);
+        }
+
+        function finishUlt(a, d) {
+            renderCat(a);
+            if (players[d].hp <= 0) handleVictory(a);
+            else { renderCat(d); endTurn(); }
+        }
+
+        /* =====================================================================
+           12. CHUYỂN LƯỢT (XỬ LÝ BỎNG & HỒI MỘC MIÊU), AI & CHIẾN THẮNG
+           ===================================================================== */
+        function endTurn() {
+            const finished = players[currentTurn];
+            if (finished.tinyTurns > 0) finished.tinyTurns--;
+            if (finished.geniusTurns > 0) finished.geniusTurns--;
+            renderCat(currentTurn);
+
+            currentTurn = currentTurn === 1 ? 2 : 1;
+            turnCount++;
+
+            const nextP = players[currentTurn];
+            // Mộc Miêu: Đầu lượt tự hồi +4 HP
+            if (nextP.elId === 'plant' && nextP.hp > 0 && nextP.hp < nextP.maxHp) {
+                const h = healPlayer(nextP, 4);
+                if (h > 0) showFloatingText(currentTurn, `🌿 +${h} HP`, '#16a34a', true);
+            }
+            // Hỏa Miêu: Hiệu ứng Bỏng (-5 HP ở đầu lượt)
+            if (nextP.burnTurns > 0 && nextP.hp > 0) {
+                nextP.burnTurns--;
+                nextP.hp = Math.max(0, nextP.hp - 5);
+                showFloatingText(currentTurn, '🔥 Bỏng -5', '#ea580c', true);
+                if (nextP.hp <= 0) {
+                    updateUI();
+                    handleVictory(currentTurn === 1 ? 2 : 1);
+                    return;
+                }
+            }
+
+            secretAvailable = (turnCount >= 2 && Math.random() < 0.28);
+            if (secretAvailable && !isCurrentTurnAI()) playUFO();
+
+            isBusy = false;
+            updateUI();
+
+            maybeSpawnLuckyFur(() => {
+                maybeShowMathChallenge(() => {
+                    if (isCurrentTurnAI() && !isGameOver) {
+                        setTimeout(runAI, 650);
+                    }
+                });
+            });
+        }
+
+        function runAI() {
+            if (isGameOver || !isCurrentTurnAI() || isBusy) return;
+            if (secretAvailable && Math.random() < 0.55) { triggerSecretUltimate(); return; }
+            const ai = players[2], list = ai.el.skills;
+            if (ai.energy >= ai.maxEnergy) executeSkill(2, list[3]);
+            else if (ai.hp < 55 && ai.shield === 0 && Math.random() < 0.5) executeSkill(2, list[2]);
+            else executeSkill(2, list[Math.random() < 0.55 ? 0 : 1]);
+        }
+
+        function handleVictory(winId) {
+            isGameOver = true; isBusy = false; secretAvailable = false;
+            const loseId = winId === 1 ? 2 : 1;
+            renderCat(winId, 'win');
+            renderCat(loseId, 'lose');
+            updateUI();
+            playVictory();
+            startConfetti();
+
+            const w = players[winId];
+            const modal = document.getElementById('victory-modal');
+            const pBtn = document.getElementById('victory-primary-btn');
+
+            if (playFormat === 'tourney') {
+                const isFinal = (activeMatchIdx === 6);
+                advanceTournament(winId);
+                if (isFinal) {
+                    document.getElementById('victory-trophy').textContent = '🏆👑';
+                    document.getElementById('winner-title').textContent = `NHÀ VÔ ĐỊCH VŨ TRỤ MÈO TRẮNG!`;
+                    document.getElementById('winner-title').style.color = '#d97706';
+                    document.getElementById('winner-subtitle').textContent = `${w.name} (${w.el.sys}) đã toàn thắng giải đấu 8 mèo và đội vương miện vô địch! 🐟✨`;
+                    pBtn.textContent = 'XEM LẠI SƠ ĐỒ & ĐẤU GIẢI MỚI 🔄';
+                } else {
+                    document.getElementById('victory-trophy').textContent = '🎉';
+                    document.getElementById('winner-title').textContent = `${w.name.toUpperCase()} ĐI TIẾP!`;
+                    document.getElementById('winner-title').style.color = w.el.color;
+                    document.getElementById('winner-subtitle').textContent = `Xuất sắc! ${w.name} tiến thẳng vào vòng tiếp theo của Giải Đấu!`;
+                    pBtn.textContent = 'XEM SƠ ĐỒ & TRẬN KẾ TIẾP ⚔️';
+                }
+            } else {
+                scores[winId]++;
+                document.getElementById('victory-trophy').textContent = '🏆';
+                document.getElementById('winner-title').textContent = `${w.name.toUpperCase()} CHIẾN THẮNG!`;
+                document.getElementById('winner-title').style.color = w.el.color;
+                document.getElementById('winner-subtitle').textContent = `Meo meo! ${w.el.name} đội vương miện vô địch, thưởng ngay đĩa cá hồi! ${w.el.icon}🐟`;
+                pBtn.textContent = 'ĐẤU TIẾP (GIỮ MÈO) ⚔️';
+            }
+
+            document.getElementById('winner-cat-preview').innerHTML = getCatSVG(w.elId, 'win', { sunglasses: w.sunglasses, genius: w.geniusTurns > 0 });
+            modal.classList.remove('hidden');
+        }
+
+        function onVictoryPrimary() {
+            if (playFormat === 'tourney') {
+                if (tourneyMatches[6].winner) {
+                    goToMenu();
+                } else {
+                    stopConfetti();
+                    showBracketScreen();
+                }
+            } else {
+                restartSingleMatch();
+            }
+        }
+
+        /* =====================================================================
+           13. HIỆU ỨNG CANVAS (KIM TUYẾN, MƯA EMOJI NGUYÊN TỐ, PHÁO GIẤY)
+           ===================================================================== */
+        const canvas = document.getElementById('vfx-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [], confettiOn = false;
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function getCenter(id) {
+            const r = document.getElementById(`cat-wrap-p${id}`).getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+
+        function triggerScreenShake() {
+            document.body.classList.remove('shake-screen');
+            void document.body.offsetWidth;
+            document.body.classList.add('shake-screen');
+        }
+
+        function spawnSparklesVFX(id, col = null) {
+            const t = getCenter(id);
+            const cols = ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
+            for (let i = 0; i < 20; i++) {
+                const a = Math.random() * 6.28, s = Math.random() * 6 + 2;
+                particles.push({
+                    type: 'dot', x: t.x, y: t.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                    sz: randInt(3, 6), col: col || cols[randInt(0, 3)], life: 30
+                });
+            }
+        }
+
+        function spawnEmojiRain(emojis, count, targetId = null) {
+            const t = targetId ? getCenter(targetId) : null;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    type: 'emoji', char: emojis[randInt(0, emojis.length - 1)],
+                    x: t ? t.x + randInt(-80, 80) : Math.random() * canvas.width,
+                    y: t ? t.y - randInt(40, 140) : -randInt(10, 220),
+                    vx: (Math.random() - 0.5) * 3, vy: randInt(5, 10),
+                    sz: randInt(22, 34), life: 80
+                });
+            }
+        }
+
+        function startConfetti() {
+            confettiOn = true;
+            const cols = ['#facc15', '#14b8a6', '#f43f5e', '#38bdf8', '#a855f7', '#4ade80'];
+            for (let i = 0; i < 85; i++) {
+                particles.push({
+                    type: 'confetti', x: Math.random() * canvas.width, y: -Math.random() * 300,
+                    vx: (Math.random() - 0.5) * 4, vy: Math.random() * 3 + 2.5,
+                    sz: randInt(6, 10), col: cols[randInt(0, cols.length - 1)], life: 280
+                });
+            }
+        }
+        function stopConfetti() { confettiOn = false; particles = particles.filter(p => p.type !== 'confetti'); }
+
+        function animateVFX() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                if (p.type === 'dot') {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.2;
+                    ctx.fillStyle = p.col;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, 6.28); ctx.fill();
+                } else if (p.type === 'emoji') {
+                    p.x += p.vx; p.y += p.vy;
+                    ctx.font = `${p.sz}px sans-serif`;
+                    ctx.fillText(p.char, p.x, p.y);
+                } else if (p.type === 'confetti') {
+                    p.x += p.vx; p.y += p.vy;
+                    if (confettiOn && p.y > canvas.height) { p.y = -15; p.x = Math.random() * canvas.width; }
+                    ctx.fillStyle = p.col;
+                    ctx.fillRect(p.x, p.y, p.sz, p.sz * 0.6);
+                }
+                if (--p.life <= 0) particles.splice(i, 1);
+            }
+            requestAnimationFrame(animateVFX);
+        }
+
+        window.onload = function () {
+            renderMenu();
+            animateVFX();
+        };
+    </script>
+</body>
+</html>
